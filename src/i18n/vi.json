@@ -4,7 +4,34 @@
     "subtitle": "Tối ưu hóa Windows chuyên sâu cho game thủ"
   },
   "lang": {
-    "switch": "English"
+    "switch": "English",
+    "label": "Ngôn ngữ"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "tweaks": "Tinh chỉnh",
+    "restore": "Khôi phục",
+    "settings": "Cài đặt"
+  },
+  "common": {
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "apply": "Áp dụng",
+    "revert": "Hoàn tác",
+    "applied": "Đã bật",
+    "notApplied": "Mặc định",
+    "unsupported": "Không hỗ trợ",
+    "rebootRequired": "Cần khởi động lại",
+    "smartTag": "Smart Boost",
+    "working": "Đang xử lý...",
+    "adminWarning": "Ứng dụng đang chạy không có quyền Administrator. Nhiều tinh chỉnh hệ thống sẽ bị từ chối.",
+    "enabled": "Đang bật",
+    "disabled": "Đang tắt",
+    "protected": "Được bảo vệ"
+  },
+  "badge": {
+    "safe": "Safe",
+    "expert": "Expert"
   },
   "hw": {
     "title": "Hồ sơ phần cứng",
@@ -23,5 +50,193 @@
   },
   "snap": {
     "count": "Số snapshot đã lưu"
+  },
+  "home": {
+    "smartBoost": "Chạy Smart Boost",
+    "smartBoostDesc": "Tự động áp dụng các tinh chỉnh Safe phù hợp nhất với cấu hình phần cứng của máy và lưu snapshot hoàn tác.",
+    "smartConfirmTitle": "Xác nhận chạy Smart Boost",
+    "smartConfirmBody": "EXBooster sẽ tạo điểm khôi phục (Snapshot) và áp dụng các tối ưu hóa an toàn phù hợp với phần cứng hiện tại.",
+    "resultTitle": "Kết quả Smart Boost",
+    "appliedCount": "Đã áp dụng",
+    "alreadyCount": "Đã có sẵn",
+    "failedCount": "Thất bại",
+    "rebootNotice": "Một số tinh chỉnh cần khởi động lại Windows để có hiệu lực hoàn toàn."
+  },
+  "pillar": {
+    "cpuPower": "CPU & Nguồn",
+    "ramStorage": "RAM & Ổ cứng",
+    "gpuDisplay": "GPU & Hiển thị",
+    "debloat": "Dọn nhẹ Windows",
+    "inputLatency": "Đầu vào & Độ trễ",
+    "network": "Mạng & Ping"
+  },
+  "guard": {
+    "hybridCpu": "Bỏ qua trên CPU Intel Hybrid (P/E-core) để giữ lịch trình nhân hiệu quả.",
+    "laptop": "Không khuyến nghị trên Laptop vì ảnh hưởng nhiệt độ và pin.",
+    "noSsd": "Không phát hiện ổ SSD/NVMe.",
+    "ramBelow32": "Chỉ khuyến nghị cho máy có từ 32 GB RAM trở lên.",
+    "hasHdd": "Phát hiện ổ HDD cơ; giữ SysMain để không làm chậm tải game.",
+    "noDgpu": "Không phát hiện GPU rời NVIDIA hoặc AMD.",
+    "noNvidia": "Không phát hiện GPU NVIDIA.",
+    "noAmd": "Không phát hiện GPU AMD hoặc không hỗ trợ ADLX.",
+    "noNic": "Không có card mạng vật lý đang hoạt động hỗ trợ thuộc tính này."
+  },
+  "tweaksPage": {
+    "expertLocked": "Các mục Expert đang bị khóa. Hãy mở khóa trong Cài đặt trước khi áp dụng.",
+    "expertConfirmTitle": "Cảnh báo tinh chỉnh Expert",
+    "expertConfirmBody": "Tinh chỉnh Expert tác động sâu vào hệ thống và có thể gây mất ổn định trên một số phần cứng. Bạn vẫn muốn áp dụng?",
+    "trimNow": "Chạy TRIM ngay",
+    "purgeStandby": "Xả Standby RAM",
+    "amdResetShader": "Xóa Shader Cache AMD",
+    "actionOk": "Đã thực thi",
+    "indexingTitle": "Loại ổ đĩa khỏi Windows Search Indexing",
+    "indexingDesc": "Dùng policy PreventIndexingCertainPaths (không ghi lên từng file). Chỉ áp dụng cho ổ dữ liệu cố định.",
+    "excluded": "Đã loại trừ",
+    "indexed": "Đang lập chỉ mục",
+    "startupTitle": "Ứng dụng khởi động cùng Windows",
+    "startupDesc": "Các dịch vụ bảo vệ, Anti-Cheat và Audio được khóa cứng để tránh lỗi hệ thống.",
+    "dnsTitle": "Chọn DNS & Đo Ping trực tiếp",
+    "dnsMeasure": "Đo Ping DNS",
+    "dnsProvider": "Nhà cung cấp DNS",
+    "unreachable": "Không phản hồi"
+  },
+  "restore": {
+    "title": "Trung tâm Khôi phục",
+    "restoreAll": "Khôi phục toàn bộ về gốc",
+    "restoreAllConfirmTitle": "Khôi phục toàn bộ hệ thống?",
+    "restoreAllConfirmBody": "Thao tác này sẽ hoàn tác tất cả phiên tối ưu theo thứ tự từ mới nhất về trạng thái gốc ban đầu.",
+    "restoreSession": "Khôi phục phiên",
+    "empty": "Chưa có snapshot nào được lưu.",
+    "restorePointOk": "Có System Restore Point",
+    "restorePointNo": "Không có Restore Point",
+    "entriesCount": "thay đổi",
+    "done": "Đã khôi phục {{count}} mục."
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "expertMode": "Mở khóa chế độ Expert",
+    "expertDesc": "Cho phép bật các tinh chỉnh nâng cao (BCDedit, MSI Mode, tắt Memory Compression, tắt service sâu).",
+    "expertUnlockTitle": "Mở khóa chế độ Expert?",
+    "expertUnlockBody": "Chế độ Expert có thể ảnh hưởng đến khả năng khởi động hoặc mạng trên một số máy. Hãy đảm bảo bạn hiểu rõ tác động trước khi dùng.",
+    "runInBackground": "Chạy nền dưới System Tray khi đóng cửa sổ",
+    "runInBackgroundDesc": "Hủy cửa sổ WebView2 để giữ tiến trình Rust nền siêu nhẹ."
+  },
+  "tweak": {
+    "cpu.gaming_plan": {
+      "name": "Gói năng lượng EXBooster Gaming",
+      "desc": "Tạo và kích hoạt gói nguồn tối ưu theo Desktop (Ultimate/High Perf) hoặc Laptop (Balanced EPP=20) để giảm giật xung nhịp."
+    },
+    "cpu.mmcss_games": {
+      "name": "Ưu tiên MMCSS cho Game",
+      "desc": "Tăng ưu tiên CPU/GPU và đặt SystemResponsiveness=10 cho tác vụ Games trong Multimedia Class Scheduler. Cần khởi động lại."
+    },
+    "cpu.power_throttling_off": {
+      "name": "Tắt Power Throttling",
+      "desc": "Ngăn Windows tự hạ xung tiến trình nền/game trên Desktop; không tự bật cho Laptop để tránh quá nhiệt. Cần khởi động lại."
+    },
+    "cpu.core_parking_off": {
+      "name": "Tắt CPU Core Parking (AC)",
+      "desc": "Giữ 100% nhân CPU hoạt động khi cắm nguồn, giảm trễ đánh thức nhân. Rủi ro: tăng điện năng tiêu thụ ở chế độ nghỉ."
+    },
+    "cpu.idle_thresholds": {
+      "name": "Tối ưu Idle Demote / Promote",
+      "desc": "Đặt ngưỡng chuyển trạng thái nghỉ CPU lên 100% khi cắm nguồn để giữ xung ổn định trên Desktop."
+    },
+    "ram.trim_enabled": {
+      "name": "Bật SSD TRIM tự động",
+      "desc": "Đảm bảo DisableDeleteNotification=0 để Windows gửi lệnh TRIM giữ tốc độ ghi SSD/NVMe."
+    },
+    "ram.memory_compression_off": {
+      "name": "Tắt Memory Compression",
+      "desc": "Giảm tải CPU nén trang nhớ trên máy nhiều RAM (>= 32 GB). Rủi ro: dễ thiếu RAM nếu mở nhiều ứng dụng nặng."
+    },
+    "ram.sysmain_manual": {
+      "name": "Chuyển SysMain về Thủ công",
+      "desc": "Giảm đọc ghi nền trên SSD bằng cách đặt dịch vụ SysMain thành Manual (Start=3). Cần khởi động lại."
+    },
+    "gpu.game_mode_on": {
+      "name": "Bật Windows Game Mode",
+      "desc": "Kích hoạt Game Mode gốc của Windows để ưu tiên tài nguyên GPU/CPU khi chơi game."
+    },
+    "gpu.hags_on": {
+      "name": "Bật Hardware-Accelerated GPU Scheduling",
+      "desc": "Cho phép GPU tự lập lịch hàng đợi khung hình, giảm độ trễ render trên Win 10/11. Cần khởi động lại."
+    },
+    "gpu.nv_max_performance": {
+      "name": "NVIDIA: Ưu tiên hiệu năng tối đa",
+      "desc": "Đặt Power Management Mode (Base Profile) sang Prefer Maximum Performance qua NVAPI DRS. Chỉ Smart Boost trên Desktop."
+    },
+    "gpu.nv_shader_cache": {
+      "name": "NVIDIA: Shader Cache không giới hạn",
+      "desc": "Đặt kích thước Shader Disk Cache sang Unlimited qua NVAPI DRS để giảm giật khi biên dịch shader."
+    },
+    "gpu.amd_chill_off": {
+      "name": "AMD: Tắt Radeon Chill",
+      "desc": "Tắt giới hạn FPS thích ứng qua ADLX để giữ tốc độ khung hình tối đa trên Desktop."
+    },
+    "gpu.mpo_off": {
+      "name": "Tắt Multi-Plane Overlay (MPO)",
+      "desc": "Khắc phục nháy hình hoặc giật ở chế độ cửa sổ/borderless trên một số driver. Rủi ro: có thể tăng nhẹ độ trễ hiển thị."
+    },
+    "gpu.msi_mode": {
+      "name": "Bật MSI Mode cho GPU",
+      "desc": "Chuyển ngắt PCIe của GPU sang Message Signaled Interrupts để giảm độ trễ DPC. Rủi ro: phần cứng không tương thích có thể lỗi boot."
+    },
+    "debloat.telemetry_min": {
+      "name": "Giảm Telemetry về mức tối thiểu",
+      "desc": "Đặt AllowTelemetry=1 theo chính sách Windows để giảm tiến trình thu thập dữ liệu nền."
+    },
+    "debloat.consumer_off": {
+      "name": "Tắt Widgets & Gợi ý Windows",
+      "desc": "Tắt News and Interests, Consumer Features và đề xuất ứng dụng Start/Lock Screen."
+    },
+    "debloat.gamebar_dvr_off": {
+      "name": "Tắt Xbox Game Bar & Game DVR",
+      "desc": "Tắt ghi nền Game DVR giúp giảm overhead GPU/RAM (sẽ tắt cả overlay Xbox Game Bar)."
+    },
+    "debloat.services_deep": {
+      "name": "Tắt sâu dịch vụ nền ít dùng",
+      "desc": "Vô hiệu hóa Fax, MapsBroker, RetailDemo, RemoteRegistry, DiagTrack, dmwappushservice, WMPNetworkSvc. Không chạm Audio, Wi-Fi, Bluetooth hay Anti-Cheat."
+    },
+    "input.mouse_accel_off": {
+      "name": "Tắt gia tốc chuột (1:1)",
+      "desc": "Tắt Enhance Pointer Precision để chuột di chuyển tuyến tính 1:1. Cần đăng xuất hoặc khởi động lại."
+    },
+    "input.usb_suspend_off": {
+      "name": "Tắt USB Selective Suspend",
+      "desc": "Ngăn Windows tự ngắt nguồn cổng USB (chuột/tai nghe/tay cầm) khi cắm điện."
+    },
+    "input.bcd_dynamic_tick": {
+      "name": "BCD: Tắt Dynamic Tick",
+      "desc": "Đặt disabledynamictick=yes để giữ nhịp timer ổn định. Rủi ro: tốn pin hơn và có thể gây lỗi trên một số bo mạch chủ."
+    },
+    "input.bcd_platform_tick": {
+      "name": "BCD: Bật Platform Tick",
+      "desc": "Ép dùng bộ đếm phần cứng (useplatformtick=yes). Rủi ro: có thể giảm hiệu năng hoặc lỗi boot trên cấu hình không hỗ trợ."
+    },
+    "input.msi_usb_audio": {
+      "name": "Bật MSI Mode cho USB & Audio",
+      "desc": "Kích hoạt MSI cho thiết bị PCI lớp USB và MEDIA để giảm độ trễ ngắt ngoại vi. Rủi ro: có thể gây mất tiếng/USB nếu phần cứng không hỗ trợ."
+    },
+    "net.throttling_off": {
+      "name": "Tắt Network Throttling Index",
+      "desc": "Đặt NetworkThrottlingIndex=0xFFFFFFFF để Windows không giới hạn gói tin mạng khi có tác vụ đa phương tiện."
+    },
+    "net.nic_power_off": {
+      "name": "Tắt tiết kiệm điện card mạng (EEE)",
+      "desc": "Tắt EEE/Green Ethernet/Power Saving trên adapter vật lý đang kết nối. Lưu ý: mạng sẽ ngắt 1–2 giây khi áp dụng."
+    },
+    "net.tcp_nodelay": {
+      "name": "Bật TCPNoDelay & TcpAckFrequency",
+      "desc": "Gửi gói TCP ngay lập tức (tắt thuật toán Nagle) trên các giao diện mạng. Cần khởi động lại."
+    },
+    "net.dns_fast": {
+      "name": "Đổi sang DNS tốc độ cao",
+      "desc": "Áp dụng cặp DNS đã chọn (Cloudflare/Google/NextDNS) cho các card mạng vật lý đang bật."
+    },
+    "net.nic_buffers": {
+      "name": "Tối ưu Interrupt Moderation & Buffers",
+      "desc": "Tắt Interrupt Moderation và tăng Receive/Transmit Buffers lên tối đa. Rủi ro: tăng nhẹ CPU mạng và ngắt mạng 1–2 giây khi áp dụng."
+    }
   }
 }

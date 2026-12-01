@@ -1,11 +1,11 @@
-use std::fs::{self, File};
-use std::io::Write;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-use crate::os::{OsContext, RegKey, RegValue};
+use crate::fsutil::write_atomic;
+use crate::os::{NicAdapter, OsContext, RegKey, RegValue};
 use crate::{CoreError, Result};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -15,6 +15,88 @@ pub enum Change {
         key: RegKey,
         original: Option<RegValue>,
     },
+    PowerActive {
+        original: String,
+    },
+    PowerValue {
+        scheme: String,
+        sub: String,
+        setting: String,
+        original_ac: u32,
+        original_dc: u32,
+    },
+    Bcd {
+        name: String,
+        original: Option<String>,
+    },
+    Nic {
+        adapter: String,
+        keyword: String,
+        original: String,
+    },
+    Dns {
+        adapter: NicAdapter,
+        original: Vec<String>,
+    },
+    MemCompression {
+        original: bool,
+    },
+    NvDrs {
+        setting_id: u32,
+        original: Option<u32>,
+    },
+    AmdChill {
+        original: bool,
+    },
+}
+
+impl Change {
+    fn same_target(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Change::Registry { key: a, .. }, Change::Registry { key: b, .. }) => a == b,
+            (Change::PowerActive { .. }, Change::PowerActive { .. }) => true,
+            (
+                Change::PowerValue {
+                    scheme: s1,
+                    sub: u1,
+                    setting: t1,
+                    ..
+                },
+                Change::PowerValue {
+                    scheme: s2,
+                    sub: u2,
+                    setting: t2,
+                    ..
+                },
+            ) => {
+                s1.eq_ignore_ascii_case(s2)
+                    && u1.eq_ignore_ascii_case(u2)
+                    && t1.eq_ignore_ascii_case(t2)
+            }
+            (Change::Bcd { name: a, .. }, Change::Bcd { name: b, .. }) => {
+                a.eq_ignore_ascii_case(b)
+            }
+            (
+                Change::Nic {
+                    adapter: a1,
+                    keyword: k1,
+                    ..
+                },
+                Change::Nic {
+                    adapter: a2,
+                    keyword: k2,
+                    ..
+                },
+            ) => a1 == a2 && k1 == k2,
+            (Change::Dns { adapter: a1, .. }, Change::Dns { adapter: a2, .. }) => {
+                a1.guid == a2.guid
+            }
+            (Change::MemCompression { .. }, Change::MemCompression { .. }) => true,
+            (Change::NvDrs { setting_id: a, .. }, Change::NvDrs { setting_id: b, .. }) => a == b,
+            (Change::AmdChill { .. }, Change::AmdChill { .. }) => true,
+            _ => false,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -67,17 +149,9 @@ impl SnapshotStore {
     }
 
     fn persist(&self, session: &Session) -> Result<()> {
-        fs::create_dir_all(&self.dir)?;
         let target = self.session_path(&session.id);
-        let tmp = self.dir.join(format!("{}.json.tmp", session.id));
         let bytes = serde_json::to_vec_pretty(session)?;
-        {
-            let mut file = File::create(&tmp)?;
-            file.write_all(&bytes)?;
-            file.sync_all()?;
-        }
-        fs::rename(&tmp, &target)?;
-        Ok(())
+        write_atomic(&target, &bytes)
     }
 
     fn remove_session_file(&self, id: &str) -> Result<()> {
@@ -94,7 +168,49 @@ impl SnapshotStore {
                 Some(val) => os.reg_set(key, val),
                 None => os.reg_delete(key),
             },
+            Change::PowerActive { original } => os.power_set_active(original),
+            Change::PowerValue {
+                scheme,
+                sub,
+                setting,
+                original_ac,
+                original_dc,
+            } => os.power_set(scheme, sub, setting, *original_ac, *original_dc),
+            Change::Bcd { name, original } => os.bcd_set(name, original.as_deref()),
+            Change::Nic {
+                adapter,
+                keyword,
+                original,
+            } => os.nic_set(adapter, keyword, original),
+            Change::Dns { adapter, original } => os.dns_set(adapter, original),
+            Change::MemCompression { original } => os.mem_compression_set(*original),
+            Change::NvDrs {
+                setting_id,
+                original,
+            } => os.nv_drs_set(*setting_id, *original),
+            Change::AmdChill { original } => os.amd_chill_set(*original),
         }
+    }
+
+    fn record_and_apply(
+        &self,
+        session: &mut Session,
+        tweak_id: &str,
+        probe: Change,
+        capture: impl FnOnce() -> Result<Change>,
+        apply: impl FnOnce() -> Result<()>,
+    ) -> Result<()> {
+        let already = session.entries.iter().any(|e| e.change.same_target(&probe));
+        if !already {
+            let change = capture()?;
+            session.entries.push(SnapshotEntry {
+                tweak_id: tweak_id.to_string(),
+                change,
+            });
+            // Persist before mutating the OS so crashes never lose the baseline.
+            self.persist(session)?;
+        }
+        apply()
     }
 
     pub fn begin(&self, os: &dyn OsContext, label: &str) -> Result<Session> {
@@ -126,24 +242,235 @@ impl SnapshotStore {
         key: &RegKey,
         value: &RegValue,
     ) -> Result<()> {
-        let already_recorded = session.entries.iter().any(|e| match &e.change {
-            Change::Registry { key: k, .. } => k == key,
-        });
-
-        if !already_recorded {
-            let original = os.reg_get(key)?;
-            session.entries.push(SnapshotEntry {
-                tweak_id: tweak_id.to_string(),
-                change: Change::Registry {
+        let probe = Change::Registry {
+            key: key.clone(),
+            original: None,
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                let original = os.reg_get(key)?;
+                Ok(Change::Registry {
                     key: key.clone(),
                     original,
-                },
-            });
-            // Persist before mutating the OS so crashes never lose the baseline.
-            self.persist(session)?;
-        }
+                })
+            },
+            || os.reg_set(key, value),
+        )
+    }
 
-        os.reg_set(key, value)
+    pub fn record_power_active(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        guid: &str,
+    ) -> Result<()> {
+        let probe = Change::PowerActive {
+            original: String::new(),
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                Ok(Change::PowerActive {
+                    original: os.power_active()?,
+                })
+            },
+            || os.power_set_active(guid),
+        )
+    }
+
+    pub fn record_power_value(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        scheme: &str,
+        sub: &str,
+        setting: &str,
+        ac: u32,
+        dc: u32,
+    ) -> Result<()> {
+        let probe = Change::PowerValue {
+            scheme: scheme.to_string(),
+            sub: sub.to_string(),
+            setting: setting.to_string(),
+            original_ac: 0,
+            original_dc: 0,
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                let (original_ac, original_dc) = os.power_get(scheme, sub, setting)?;
+                Ok(Change::PowerValue {
+                    scheme: scheme.to_string(),
+                    sub: sub.to_string(),
+                    setting: setting.to_string(),
+                    original_ac,
+                    original_dc,
+                })
+            },
+            || os.power_set(scheme, sub, setting, ac, dc),
+        )
+    }
+
+    pub fn record_bcd(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        name: &str,
+        value: Option<&str>,
+    ) -> Result<()> {
+        let probe = Change::Bcd {
+            name: name.to_string(),
+            original: None,
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                Ok(Change::Bcd {
+                    name: name.to_string(),
+                    original: os.bcd_get(name)?,
+                })
+            },
+            || os.bcd_set(name, value),
+        )
+    }
+
+    pub fn record_nic(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        adapter: &str,
+        keyword: &str,
+        value: &str,
+    ) -> Result<()> {
+        let probe = Change::Nic {
+            adapter: adapter.to_string(),
+            keyword: keyword.to_string(),
+            original: String::new(),
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                let cur = os.nic_get(adapter, keyword)?.ok_or_else(|| {
+                    CoreError::NotFound(format!("NIC property {adapter}:{keyword}"))
+                })?;
+                Ok(Change::Nic {
+                    adapter: adapter.to_string(),
+                    keyword: keyword.to_string(),
+                    original: cur.value,
+                })
+            },
+            || os.nic_set(adapter, keyword, value),
+        )
+    }
+
+    pub fn record_dns(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        nic: &NicAdapter,
+        servers: &[String],
+    ) -> Result<()> {
+        let probe = Change::Dns {
+            adapter: nic.clone(),
+            original: Vec::new(),
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                Ok(Change::Dns {
+                    adapter: nic.clone(),
+                    original: os.dns_get_static(nic)?,
+                })
+            },
+            || os.dns_set(nic, servers),
+        )
+    }
+
+    pub fn record_mem_compression(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        on: bool,
+    ) -> Result<()> {
+        let probe = Change::MemCompression { original: true };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                Ok(Change::MemCompression {
+                    original: os.mem_compression_get()?,
+                })
+            },
+            || os.mem_compression_set(on),
+        )
+    }
+
+    pub fn record_nv_drs(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        setting_id: u32,
+        value: Option<u32>,
+    ) -> Result<()> {
+        let probe = Change::NvDrs {
+            setting_id,
+            original: None,
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                Ok(Change::NvDrs {
+                    setting_id,
+                    original: os.nv_drs_get(setting_id)?,
+                })
+            },
+            || os.nv_drs_set(setting_id, value),
+        )
+    }
+
+    pub fn record_amd_chill(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        on: bool,
+    ) -> Result<()> {
+        let probe = Change::AmdChill { original: false };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                let cur = os
+                    .amd_chill_get()?
+                    .ok_or_else(|| CoreError::NotFound("AMD Chill unsupported".into()))?;
+                Ok(Change::AmdChill { original: cur })
+            },
+            || os.amd_chill_set(on),
+        )
     }
 
     pub fn list(&self) -> Result<Vec<Session>> {
@@ -265,7 +592,7 @@ mod tests {
     use std::sync::atomic::{AtomicU64, Ordering};
 
     use super::*;
-    use crate::hardware::RawHardware;
+    use crate::hardware::{RawGpu, RawHardware};
     use crate::os::mock::MockOsContext;
     use crate::os::Hive;
 
@@ -460,5 +787,140 @@ mod tests {
         let tmp = TempDir::new("missing-dir");
         let store = SnapshotStore::new(tmp.0.clone());
         assert!(store.list().unwrap().is_empty());
+    }
+
+    #[test]
+    fn milestone1_json_still_deserializes_and_restores() {
+        let tmp = TempDir::new("m1-compat");
+        fs::create_dir_all(&tmp.0).unwrap();
+        let m1_json = r#"{
+          "id": "1700000000000",
+          "label": "M1",
+          "createdAtUnix": 1700000000,
+          "restorePointCreated": true,
+          "entries": [
+            {
+              "tweakId": "legacy",
+              "change": {
+                "kind": "registry",
+                "key": { "hive": "Hkcu", "path": "Software\\EXBooster\\Mock", "name": "Old" },
+                "original": { "type": "Dword", "data": 7 }
+              }
+            }
+          ]
+        }"#;
+        fs::write(tmp.0.join("1700000000000.json"), m1_json).unwrap();
+
+        let os = MockOsContext::new(RawHardware::default());
+        let store = SnapshotStore::new(tmp.0.clone());
+        let report = store.restore_session(&os, "1700000000000").unwrap();
+        assert_eq!(report.restored, 1);
+        assert_eq!(
+            os.value(&RegKey {
+                hive: Hive::Hkcu,
+                path: r"Software\EXBooster\Mock".into(),
+                name: "Old".into(),
+            }),
+            Some(RegValue::Dword(7))
+        );
+    }
+
+    #[test]
+    fn all_change_variants_roundtrip() {
+        let tmp = TempDir::new("all-variants");
+        let nic = NicAdapter {
+            name: "Ethernet".into(),
+            if_index: 5,
+            guid: "{11111111-2222-3333-4444-555555555555}".into(),
+            up: true,
+        };
+        let hw = RawHardware {
+            gpus: vec![
+                RawGpu {
+                    name: Some("NVIDIA GeForce RTX 4070".into()),
+                    adapter_compatibility: None,
+                },
+                RawGpu {
+                    name: Some("AMD Radeon RX 7800 XT".into()),
+                    adapter_compatibility: None,
+                },
+            ],
+            ..Default::default()
+        };
+        let os = MockOsContext::new(hw)
+            .with_power_value(
+                "381b4222-f694-41f0-9685-ff5bb260df2e",
+                "sub",
+                "set",
+                50,
+                50,
+            )
+            .with_bcd("disabledynamictick", "no")
+            .with_nic(nic.clone())
+            .with_nic_prop("Ethernet", "*EEE", "1", None)
+            .with_dns(&nic.guid, vec!["9.9.9.9".into()]);
+        let store = SnapshotStore::new(tmp.0.clone());
+
+        let mut session = store.begin(&os, "AllVariants").unwrap();
+        store
+            .record_power_active(
+                &os,
+                &mut session,
+                "t1",
+                "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
+            )
+            .unwrap();
+        store
+            .record_power_value(
+                &os,
+                &mut session,
+                "t2",
+                "381b4222-f694-41f0-9685-ff5bb260df2e",
+                "sub",
+                "set",
+                100,
+                100,
+            )
+            .unwrap();
+        store
+            .record_bcd(&os, &mut session, "t3", "disabledynamictick", Some("yes"))
+            .unwrap();
+        store
+            .record_nic(&os, &mut session, "t4", "Ethernet", "*EEE", "0")
+            .unwrap();
+        store
+            .record_dns(&os, &mut session, "t5", &nic, &["1.1.1.1".into()])
+            .unwrap();
+        store
+            .record_mem_compression(&os, &mut session, "t6", false)
+            .unwrap();
+        store
+            .record_nv_drs(&os, &mut session, "t7", 0x1057EB71, Some(1))
+            .unwrap();
+        store
+            .record_amd_chill(&os, &mut session, "t8", false)
+            .unwrap();
+
+        let report = store.restore_session(&os, &session.id).unwrap();
+        assert_eq!(report.restored, 8);
+        assert!(report.failed.is_empty());
+        assert_eq!(
+            os.power_active().unwrap(),
+            "381b4222-f694-41f0-9685-ff5bb260df2e"
+        );
+        assert_eq!(
+            os.power_get("381b4222-f694-41f0-9685-ff5bb260df2e", "sub", "set")
+                .unwrap(),
+            (50, 50)
+        );
+        assert_eq!(
+            os.bcd_get("disabledynamictick").unwrap(),
+            Some("no".into())
+        );
+        assert_eq!(os.nic_get("Ethernet", "*EEE").unwrap().unwrap().value, "1");
+        assert_eq!(os.dns_get_static(&nic).unwrap(), vec!["9.9.9.9"]);
+        assert!(os.mem_compression_get().unwrap());
+        assert_eq!(os.nv_drs_get(0x1057EB71).unwrap(), None);
+        assert_eq!(os.amd_chill_get().unwrap(), Some(true));
     }
 }

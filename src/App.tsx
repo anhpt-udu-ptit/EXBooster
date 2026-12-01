@@ -1,78 +1,68 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { useTranslation } from "react-i18next";
-import { setLang } from "./i18n";
+import Layout from "./components/Layout";
+import Home from "./pages/Home";
+import Restore from "./pages/Restore";
+import Settings from "./pages/Settings";
+import Tweaks from "./pages/Tweaks";
+import {
+  HardwareProfile,
+  PageId,
+  Session,
+  Settings as SettingsType,
+} from "./types";
 
-type FormFactor = "Laptop" | "Desktop";
-type CpuVendor = "Intel" | "Amd" | "Other";
-type GpuVendor = "Nvidia" | "Amd" | "Intel" | "Other";
-type DiskKind = "Nvme" | "Ssd" | "Hdd" | "Unknown";
-
-interface CpuInfo {
-  vendor: CpuVendor;
-  model: string;
-  cores: number;
-  threads: number;
-  intelHybrid: boolean;
-  amdX3d: boolean;
-  amdMultiCcd: boolean;
-}
-
-interface GpuInfo {
-  vendor: GpuVendor;
-  name: string;
-}
-
-interface DiskInfo {
-  name: string;
-  kind: DiskKind;
-  sizeBytes: number;
-}
-
-interface HardwareProfile {
-  formFactor: FormFactor;
-  cpu: CpuInfo;
-  gpus: GpuInfo[];
-  totalMemoryBytes: number;
-  disks: DiskInfo[];
-}
-
-interface Session {
-  id: string;
-  label: string;
-  createdAtUnix: number;
-  restorePointCreated: boolean;
-}
-
-function formatGb(bytes: number): string {
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
-}
+const DEFAULT_SETTINGS: SettingsType = {
+  expertUnlocked: false,
+  runInBackground: true,
+  gameModeEnabled: true,
+  gameExes: [],
+  suspendExes: [],
+  dnsProvider: "cloudflare",
+  standbyThresholdMb: 1024,
+  timerResolution100ns: 5000,
+};
 
 export default function App() {
-  const { t, i18n } = useTranslation();
+  const [page, setPage] = useState<PageId>("home");
   const [profile, setProfile] = useState<HardwareProfile | null>(null);
-  const [snapshotCount, setSnapshotCount] = useState<number>(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [hwLoading, setHwLoading] = useState(true);
+  const [hwError, setHwError] = useState<string | null>(null);
+  const [snapshotCount, setSnapshotCount] = useState(0);
+  const [isElevated, setIsElevated] = useState(true);
+  const [settings, setSettings] = useState<SettingsType>(DEFAULT_SETTINGS);
+
+  const refreshSnapshots = useCallback(async () => {
+    try {
+      const snaps = await invoke<Session[]>("list_snapshots");
+      setSnapshotCount(snaps.length);
+    } catch {
+      // ignore background count refresh errors
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
     Promise.all([
       invoke<HardwareProfile>("get_hardware_profile"),
       invoke<Session[]>("list_snapshots"),
+      invoke<boolean>("is_elevated"),
+      invoke<SettingsType>("get_settings"),
     ])
-      .then(([hw, snaps]) => {
+      .then(([hw, snaps, elevated, cfg]) => {
         if (!active) return;
         setProfile(hw);
         setSnapshotCount(snaps.length);
-        setError(null);
+        setIsElevated(elevated);
+        setSettings(cfg);
+        setHwError(null);
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : String(err));
+        setHwError(err instanceof Error ? err.message : String(err));
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setHwLoading(false);
       });
 
     return () => {
@@ -80,142 +70,33 @@ export default function App() {
     };
   }, []);
 
-  const toggleLang = () => {
-    const next = i18n.language === "vi" ? "en" : "vi";
-    void setLang(next);
-  };
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-8">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <header className="flex items-center justify-between border-b border-slate-800 pb-5">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-cyan-400">
-              {t("app.title")}
-            </h1>
-            <p className="text-sm text-slate-400">{t("app.subtitle")}</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm">
-              <span className="text-slate-400">{t("snap.count")}: </span>
-              <span className="font-semibold text-cyan-300">{snapshotCount}</span>
-            </div>
-            <button
-              type="button"
-              onClick={toggleLang}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-sm font-medium text-slate-200 transition hover:border-cyan-500 hover:text-cyan-300"
-            >
-              {t("lang.switch")}
-            </button>
-          </div>
-        </header>
-
-        <main className="rounded-xl border border-slate-800 bg-slate-900/70 p-6">
-          <h2 className="mb-4 text-lg font-semibold text-slate-100">
-            {t("hw.title")}
-          </h2>
-
-          {loading && (
-            <p className="text-sm text-slate-400">{t("hw.loading")}</p>
-          )}
-
-          {!loading && error && (
-            <div className="rounded-lg border border-rose-800 bg-rose-950/60 p-4 text-sm text-rose-200">
-              <p className="font-semibold">{t("hw.error")}</p>
-              <p className="mt-1 font-mono text-xs text-rose-300">{error}</p>
-            </div>
-          )}
-
-          {!loading && !error && profile && (
-            <div className="overflow-hidden rounded-lg border border-slate-800">
-              <table className="w-full text-left text-sm">
-                <tbody className="divide-y divide-slate-800">
-                  <tr className="bg-slate-900/50">
-                    <th className="w-40 px-4 py-3 font-medium text-slate-400">
-                      {t("hw.formFactor")}
-                    </th>
-                    <td className="px-4 py-3 text-slate-100">
-                      {profile.formFactor === "Laptop"
-                        ? t("hw.laptop")
-                        : t("hw.desktop")}
-                    </td>
-                  </tr>
-                  <tr>
-                    <th className="px-4 py-3 font-medium text-slate-400">
-                      {t("hw.cpu")}
-                    </th>
-                    <td className="px-4 py-3 text-slate-100">
-                      <div className="font-medium">
-                        {profile.cpu.model || profile.cpu.vendor} (
-                        {profile.cpu.cores}C / {profile.cpu.threads}T)
-                      </div>
-                      <div className="mt-1.5 flex flex-wrap gap-2">
-                        {profile.cpu.intelHybrid && (
-                          <span className="rounded bg-cyan-950 px-2 py-0.5 text-xs text-cyan-300 ring-1 ring-cyan-800">
-                            {t("hw.hybrid")}
-                          </span>
-                        )}
-                        {profile.cpu.amdX3d && (
-                          <span className="rounded bg-amber-950 px-2 py-0.5 text-xs text-amber-300 ring-1 ring-amber-800">
-                            {t("hw.x3d")}
-                          </span>
-                        )}
-                        {profile.cpu.amdMultiCcd && (
-                          <span className="rounded bg-purple-950 px-2 py-0.5 text-xs text-purple-300 ring-1 ring-purple-800">
-                            {t("hw.multiCcd")}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                  <tr className="bg-slate-900/50">
-                    <th className="px-4 py-3 font-medium text-slate-400">
-                      {t("hw.ram")}
-                    </th>
-                    <td className="px-4 py-3 text-slate-100">
-                      {formatGb(profile.totalMemoryBytes)}
-                    </td>
-                  </tr>
-                  <tr>
-                    <th className="px-4 py-3 font-medium text-slate-400">
-                      {t("hw.gpu")}
-                    </th>
-                    <td className="px-4 py-3 text-slate-100">
-                      <ul className="space-y-1">
-                        {profile.gpus.map((gpu, idx) => (
-                          <li key={idx}>
-                            <span className="mr-2 rounded bg-slate-800 px-1.5 py-0.5 text-xs text-slate-300">
-                              {gpu.vendor}
-                            </span>
-                            {gpu.name}
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
-                  </tr>
-                  <tr className="bg-slate-900/50">
-                    <th className="px-4 py-3 font-medium text-slate-400">
-                      {t("hw.disks")}
-                    </th>
-                    <td className="px-4 py-3 text-slate-100">
-                      <ul className="space-y-1">
-                        {profile.disks.map((disk, idx) => (
-                          <li key={idx}>
-                            <span className="mr-2 rounded bg-slate-800 px-1.5 py-0.5 text-xs text-cyan-300">
-                              {disk.kind}
-                            </span>
-                            {disk.name} ({formatGb(disk.sizeBytes)})
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
-        </main>
-      </div>
-    </div>
+    <Layout
+      page={page}
+      onSelectPage={setPage}
+      snapshotCount={snapshotCount}
+      isElevated={isElevated}
+    >
+      {page === "home" && (
+        <Home
+          profile={profile}
+          hwLoading={hwLoading}
+          hwError={hwError}
+          onChanged={refreshSnapshots}
+        />
+      )}
+      {page === "tweaks" && (
+        <Tweaks
+          profile={profile}
+          settings={settings}
+          onSettingsChanged={setSettings}
+          onSnapshotsChanged={refreshSnapshots}
+        />
+      )}
+      {page === "restore" && <Restore onChanged={refreshSnapshots} />}
+      {page === "settings" && (
+        <Settings settings={settings} onChanged={setSettings} />
+      )}
+    </Layout>
   );
 }

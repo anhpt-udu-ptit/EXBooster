@@ -4,7 +4,34 @@
     "subtitle": "Hardware-aware Windows optimizer for gamers"
   },
   "lang": {
-    "switch": "Tiếng Việt"
+    "switch": "Tiếng Việt",
+    "label": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "tweaks": "Tweaks",
+    "restore": "Restore",
+    "settings": "Settings"
+  },
+  "common": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "revert": "Revert",
+    "applied": "Applied",
+    "notApplied": "Default",
+    "unsupported": "Unsupported",
+    "rebootRequired": "Reboot required",
+    "smartTag": "Smart Boost",
+    "working": "Working...",
+    "adminWarning": "Running without Administrator privileges. System tweaks will fail until elevated.",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "protected": "Protected"
+  },
+  "badge": {
+    "safe": "Safe",
+    "expert": "Expert"
   },
   "hw": {
     "title": "Hardware Profile",
@@ -23,5 +50,193 @@
   },
   "snap": {
     "count": "Saved snapshots"
+  },
+  "home": {
+    "smartBoost": "Run Smart Boost",
+    "smartBoostDesc": "Automatically apply safe, hardware-appropriate optimizations with full atomic snapshot backup.",
+    "smartConfirmTitle": "Confirm Smart Boost",
+    "smartConfirmBody": "EXBooster will save a snapshot of original settings and apply safe optimizations tailored to your hardware.",
+    "resultTitle": "Smart Boost Result",
+    "appliedCount": "Applied",
+    "alreadyCount": "Already set",
+    "failedCount": "Failed",
+    "rebootNotice": "Some tweaks require a Windows reboot to take full effect."
+  },
+  "pillar": {
+    "cpuPower": "CPU & Power",
+    "ramStorage": "RAM & Storage",
+    "gpuDisplay": "GPU & Display",
+    "debloat": "Windows Debloat",
+    "inputLatency": "Input & Latency",
+    "network": "Network & Ping"
+  },
+  "guard": {
+    "hybridCpu": "Skipped on Intel Hybrid (P/E-core) CPUs to preserve core scheduling.",
+    "laptop": "Not recommended on Laptops due to thermal and battery impact.",
+    "noSsd": "No SSD or NVMe drive detected.",
+    "ramBelow32": "Recommended only on systems with 32 GB RAM or more.",
+    "hasHdd": "Mechanical HDD detected; keeping SysMain enabled.",
+    "noDgpu": "No discrete NVIDIA or AMD GPU detected.",
+    "noNvidia": "No NVIDIA GPU detected.",
+    "noAmd": "No AMD GPU detected or ADLX unavailable.",
+    "noNic": "No active physical NIC supports this property."
+  },
+  "tweaksPage": {
+    "expertLocked": "Expert tweaks are locked. Unlock Expert Mode in Settings before applying.",
+    "expertConfirmTitle": "Expert Tweak Warning",
+    "expertConfirmBody": "Expert tweaks modify low-level Windows behavior and may cause instability on unsupported hardware. Continue?",
+    "trimNow": "Run TRIM Now",
+    "purgeStandby": "Purge Standby RAM",
+    "amdResetShader": "Reset AMD Shader Cache",
+    "actionOk": "Completed",
+    "indexingTitle": "Exclude Drives from Windows Search Indexing",
+    "indexingDesc": "Uses PreventIndexingCertainPaths policy (never touches files). Fixed non-system drives only.",
+    "excluded": "Excluded",
+    "indexed": "Indexed",
+    "startupTitle": "Windows Startup Apps",
+    "startupDesc": "Security, Anti-Cheat, and Audio services are locked to prevent system issues.",
+    "dnsTitle": "Fast DNS & Direct Ping Check",
+    "dnsMeasure": "Measure DNS Ping",
+    "dnsProvider": "DNS Provider",
+    "unreachable": "Unreachable"
+  },
+  "restore": {
+    "title": "Restore Center",
+    "restoreAll": "Restore All to Baseline",
+    "restoreAllConfirmTitle": "Restore entire baseline?",
+    "restoreAllConfirmBody": "This reverts all recorded sessions from newest to oldest back to their original values.",
+    "restoreSession": "Restore session",
+    "empty": "No snapshots recorded yet.",
+    "restorePointOk": "System Restore Point created",
+    "restorePointNo": "No Restore Point",
+    "entriesCount": "changes",
+    "done": "Restored {{count}} change(s)."
+  },
+  "settings": {
+    "title": "Settings",
+    "expertMode": "Unlock Expert Mode",
+    "expertDesc": "Enables advanced tweaks (BCDedit, MSI Mode, Memory Compression, Deep Services).",
+    "expertUnlockTitle": "Unlock Expert Mode?",
+    "expertUnlockBody": "Expert tweaks may affect boot or network behavior on incompatible hardware. Proceed only if you understand the risks.",
+    "runInBackground": "Keep running in System Tray when window closes",
+    "runInBackgroundDesc": "Destroys WebView2 window when hidden to keep background Rust footprint minimal."
+  },
+  "tweak": {
+    "cpu.gaming_plan": {
+      "name": "EXBooster Gaming Power Plan",
+      "desc": "Creates and activates a gaming plan tailored to Desktop (Ultimate/High Perf) or Laptop (Balanced EPP=20)."
+    },
+    "cpu.mmcss_games": {
+      "name": "MMCSS Games Priority",
+      "desc": "Raises GPU/CPU priority and sets SystemResponsiveness=10 for Games in Multimedia Class Scheduler. Reboot required."
+    },
+    "cpu.power_throttling_off": {
+      "name": "Disable Power Throttling",
+      "desc": "Prevents Windows from throttling background/game threads on Desktop. Reboot required."
+    },
+    "cpu.core_parking_off": {
+      "name": "Disable CPU Core Parking (AC)",
+      "desc": "Keeps 100% CPU cores unparked on AC power. Risk: higher idle power draw."
+    },
+    "cpu.idle_thresholds": {
+      "name": "Tune Idle Demote / Promote",
+      "desc": "Sets CPU idle thresholds to 100% on AC power for steadier clocks on Desktops."
+    },
+    "ram.trim_enabled": {
+      "name": "Enable Automatic SSD TRIM",
+      "desc": "Ensures DisableDeleteNotification=0 so Windows issues TRIM commands to SSD/NVMe drives."
+    },
+    "ram.memory_compression_off": {
+      "name": "Disable Memory Compression",
+      "desc": "Reduces CPU compression overhead on 32 GB+ systems. Risk: higher physical RAM usage."
+    },
+    "ram.sysmain_manual": {
+      "name": "Set SysMain to Manual",
+      "desc": "Reduces background disk I/O on SSDs by setting SysMain Start=3. Reboot required."
+    },
+    "gpu.game_mode_on": {
+      "name": "Enable Windows Game Mode",
+      "desc": "Activates built-in Windows Game Mode to prioritize game frame scheduling."
+    },
+    "gpu.hags_on": {
+      "name": "Enable Hardware GPU Scheduling (HAGS)",
+      "desc": "Offloads frame scheduling to the GPU on supported Windows 10/11 drivers. Reboot required."
+    },
+    "gpu.nv_max_performance": {
+      "name": "NVIDIA: Prefer Maximum Performance",
+      "desc": "Sets Base Profile Power Management Mode via NVAPI DRS. Smart Boost on Desktop only."
+    },
+    "gpu.nv_shader_cache": {
+      "name": "NVIDIA: Unlimited Shader Cache",
+      "desc": "Sets Shader Disk Cache Max Size to Unlimited via NVAPI DRS to reduce shader stutter."
+    },
+    "gpu.amd_chill_off": {
+      "name": "AMD: Disable Radeon Chill",
+      "desc": "Disables adaptive FPS capping via ADLX on Desktop AMD GPUs."
+    },
+    "gpu.mpo_off": {
+      "name": "Disable Multi-Plane Overlay (MPO)",
+      "desc": "Workaround for windowed/borderless flickering on some drivers. Risk: may slightly raise display latency."
+    },
+    "gpu.msi_mode": {
+      "name": "Enable MSI Mode for GPU",
+      "desc": "Switches GPU PCIe interrupts to Message Signaled Interrupts. Risk: incompatible hardware may fail to boot."
+    },
+    "debloat.telemetry_min": {
+      "name": "Minimal Windows Telemetry",
+      "desc": "Sets AllowTelemetry=1 policy to reduce background diagnostic telemetry."
+    },
+    "debloat.consumer_off": {
+      "name": "Disable Widgets & Suggestions",
+      "desc": "Disables News/Interests, Consumer Features, and Start/Lock suggestions."
+    },
+    "debloat.gamebar_dvr_off": {
+      "name": "Disable Xbox Game Bar & DVR",
+      "desc": "Disables background Game DVR capture (also turns off Xbox Game Bar overlay)."
+    },
+    "debloat.services_deep": {
+      "name": "Deep Debloat Non-Essential Services",
+      "desc": "Disables Fax, MapsBroker, RetailDemo, RemoteRegistry, DiagTrack, dmwappushservice, WMPNetworkSvc. Protects Audio, Wi-Fi, Bluetooth, and Anti-Cheat."
+    },
+    "input.mouse_accel_off": {
+      "name": "Disable Mouse Acceleration (1:1)",
+      "desc": "Turns off Enhance Pointer Precision for linear 1:1 mouse movement. Sign-out or reboot required."
+    },
+    "input.usb_suspend_off": {
+      "name": "Disable USB Selective Suspend",
+      "desc": "Prevents Windows from powering down USB peripherals while on AC power."
+    },
+    "input.bcd_dynamic_tick": {
+      "name": "BCD: Disable Dynamic Tick",
+      "desc": "Sets disabledynamictick=yes for consistent system timer ticks. Risk: higher power use or board incompatibility."
+    },
+    "input.bcd_platform_tick": {
+      "name": "BCD: Enable Platform Tick",
+      "desc": "Forces hardware platform timer (useplatformtick=yes). Risk: may hurt performance or boot on unsupported boards."
+    },
+    "input.msi_usb_audio": {
+      "name": "Enable MSI Mode for USB & Audio",
+      "desc": "Enables MSI on PCI USB and MEDIA controllers to reduce DPC latency. Risk: audio/USB issues on unsupported hardware."
+    },
+    "net.throttling_off": {
+      "name": "Disable Network Throttling Index",
+      "desc": "Sets NetworkThrottlingIndex=0xFFFFFFFF to prevent media-playback network throttling."
+    },
+    "net.nic_power_off": {
+      "name": "Disable NIC Power Saving (EEE)",
+      "desc": "Disables EEE/Green Ethernet/Power Saving on active physical adapters. Note: connection drops for 1–2s when applied."
+    },
+    "net.tcp_nodelay": {
+      "name": "Enable TCPNoDelay & TcpAckFrequency",
+      "desc": "Disables Nagle buffering on TCP/IP interfaces to send game packets immediately. Reboot required."
+    },
+    "net.dns_fast": {
+      "name": "Switch to Fast Gaming DNS",
+      "desc": "Applies your chosen DNS provider (Cloudflare/Google/NextDNS) to active physical NICs."
+    },
+    "net.nic_buffers": {
+      "name": "Tune Interrupt Moderation & Buffers",
+      "desc": "Disables Interrupt Moderation and maximizes Receive/Transmit Buffers. Risk: slightly higher CPU usage and 1–2s drop."
+    }
   }
 }
