@@ -1,5 +1,6 @@
 pub mod cleaner;
 pub mod fsutil;
+pub mod gamemode;
 pub mod hardware;
 pub mod os;
 pub mod settings;

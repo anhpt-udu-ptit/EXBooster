@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import Layout from "./components/Layout";
 import Cleaner from "./pages/Cleaner";
+import GameMode from "./pages/GameMode";
 import Home from "./pages/Home";
 import Monitor from "./pages/Monitor";
 import Restore from "./pages/Restore";
@@ -94,6 +95,9 @@ export default function App() {
           onSettingsChanged={setSettings}
           onSnapshotsChanged={refreshSnapshots}
         />
+      )}
+      {page === "gamemode" && (
+        <GameMode settings={settings} onSettingsChanged={setSettings} />
       )}
       {page === "cleaner" && <Cleaner />}
       {page === "monitor" && <Monitor />}

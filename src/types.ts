@@ -179,9 +179,17 @@ export interface BenchmarkReport {
   smartBoost: SmartBoostReport;
 }
 
+export interface GameStateView {
+  active: boolean;
+  game: string | null;
+  pid: number | null;
+  suspendedCount: number;
+}
+
 export type PageId =
   | "home"
   | "tweaks"
+  | "gamemode"
   | "cleaner"
   | "monitor"
   | "restore"

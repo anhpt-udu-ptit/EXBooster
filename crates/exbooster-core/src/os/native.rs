@@ -11,7 +11,14 @@ use windows_sys::Win32::Security::{
     LUID_AND_ATTRIBUTES, SE_PRIVILEGE_ENABLED, TOKEN_ADJUST_PRIVILEGES, TOKEN_ELEVATION,
     TOKEN_PRIVILEGES, TOKEN_QUERY,
 };
-use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+use windows_sys::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
+};
+use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+use windows_sys::Win32::System::Threading::{
+    GetCurrentProcess, OpenProcess, OpenProcessToken, SetPriorityClass, HIGH_PRIORITY_CLASS,
+    PROCESS_SET_INFORMATION, PROCESS_SUSPEND_RESUME,
+};
 
 use crate::{CoreError, Result};
 
@@ -169,5 +176,94 @@ pub fn ping(ip: Ipv4Addr, timeout_ms: u32) -> Option<u32> {
         } else {
             None
         }
+    }
+}
+
+pub fn list_processes() -> Result<Vec<(u32, String)>> {
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap.is_null() || snap == (-1isize as HANDLE) {
+            return Err(CoreError::Io(std::io::Error::last_os_error()));
+        }
+        let mut entry: PROCESSENTRY32W = zeroed();
+        entry.dwSize = size_of::<PROCESSENTRY32W>() as u32;
+        let mut out = Vec::new();
+        if Process32FirstW(snap, &mut entry) != 0 {
+            loop {
+                let len = entry
+                    .szExeFile
+                    .iter()
+                    .position(|&c| c == 0)
+                    .unwrap_or(entry.szExeFile.len());
+                let name = String::from_utf16_lossy(&entry.szExeFile[..len]);
+                out.push((entry.th32ProcessID, name));
+                if Process32NextW(snap, &mut entry) == 0 {
+                    break;
+                }
+            }
+        }
+        CloseHandle(snap);
+        Ok(out)
+    }
+}
+
+pub fn set_priority_high(pid: u32) -> Result<()> {
+    unsafe {
+        let handle = OpenProcess(PROCESS_SET_INFORMATION, 0, pid);
+        if handle.is_null() {
+            return Err(CoreError::Io(std::io::Error::last_os_error()));
+        }
+        let ok = SetPriorityClass(handle, HIGH_PRIORITY_CLASS);
+        let err = std::io::Error::last_os_error();
+        CloseHandle(handle);
+        if ok == 0 {
+            return Err(CoreError::Io(err));
+        }
+        Ok(())
+    }
+}
+
+pub fn suspend_process(pid: u32) -> Result<()> {
+    unsafe {
+        let handle = OpenProcess(PROCESS_SUSPEND_RESUME, 0, pid);
+        if handle.is_null() {
+            return Err(CoreError::Io(std::io::Error::last_os_error()));
+        }
+        let status = NtSuspendProcess(handle);
+        CloseHandle(handle);
+        if status < 0 {
+            return Err(CoreError::Command(format!(
+                "NtSuspendProcess({pid}) failed: NTSTATUS 0x{status:08X}"
+            )));
+        }
+        Ok(())
+    }
+}
+
+pub fn resume_process(pid: u32) -> Result<()> {
+    unsafe {
+        let handle = OpenProcess(PROCESS_SUSPEND_RESUME, 0, pid);
+        if handle.is_null() {
+            return Err(CoreError::Io(std::io::Error::last_os_error()));
+        }
+        let status = NtResumeProcess(handle);
+        CloseHandle(handle);
+        if status < 0 {
+            return Err(CoreError::Command(format!(
+                "NtResumeProcess({pid}) failed: NTSTATUS 0x{status:08X}"
+            )));
+        }
+        Ok(())
+    }
+}
+
+pub fn memory_available_mb() -> u64 {
+    unsafe {
+        let mut status: MEMORYSTATUSEX = zeroed();
+        status.dwLength = size_of::<MEMORYSTATUSEX>() as u32;
+        if GlobalMemoryStatusEx(&mut status) == 0 {
+            return 0;
+        }
+        status.ullAvailPhys / (1024 * 1024)
     }
 }

@@ -10,6 +10,7 @@
   "nav": {
     "home": "Home",
     "tweaks": "Tweaks",
+    "gamemode": "Game Mode",
     "cleaner": "Cleaner",
     "monitor": "Monitor",
     "restore": "Restore",
@@ -114,6 +115,21 @@
     "pingJitter": "Jitter (ms)",
     "pingLossPct": "Packet Loss (%)",
     "timerResMs": "Timer Resolution (ms)"
+  },
+  "gamemode": {
+    "title": "Real-time Game Mode",
+    "subtitle": "Automatically boosts Power Plan, Timer Resolution, CPU priority, and pauses chosen background apps while a game runs; auto-reverts on exit.",
+    "statusLabel": "Current status",
+    "activeGame": "Boosting {{game}} (PID {{pid}}, paused {{count}} app(s))",
+    "idle": "Waiting for a game to launch",
+    "standbyThreshold": "Standby RAM Purge Threshold (MB available)",
+    "timerRes": "In-game Timer Resolution",
+    "timer05": "0.5 ms (5000)",
+    "timer10": "1.0 ms (10000)",
+    "customGames": "Additional Game Executables (.exe)",
+    "suspendList": "Background Apps to Pause (.exe)",
+    "exePlaceholder": "e.g. chrome.exe",
+    "add": "Add"
   },
   "pillar": {
     "cpuPower": "CPU & Power",

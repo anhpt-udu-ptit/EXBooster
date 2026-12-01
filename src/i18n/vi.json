@@ -10,6 +10,7 @@
   "nav": {
     "home": "Trang chủ",
     "tweaks": "Tinh chỉnh",
+    "gamemode": "Game Mode",
     "cleaner": "Dọn rác",
     "monitor": "Giám sát",
     "restore": "Khôi phục",
@@ -114,6 +115,21 @@
     "pingJitter": "Jitter (ms)",
     "pingLossPct": "Mất gói (%)",
     "timerResMs": "Timer Resolution (ms)"
+  },
+  "gamemode": {
+    "title": "Real-time Game Mode",
+    "subtitle": "Tự động kích hoạt Power Plan, Timer Resolution, ưu tiên CPU và tạm dừng app nền khi mở game; tự hoàn tác khi thoát game.",
+    "statusLabel": "Trạng thái hiện tại",
+    "activeGame": "Đang tối ưu {{game}} (PID {{pid}}, tạm dừng {{count}} app)",
+    "idle": "Đang chờ game khởi chạy",
+    "standbyThreshold": "Ngưỡng xả Standby RAM (MB khả dụng)",
+    "timerRes": "Timer Resolution khi vào game",
+    "timer05": "0.5 ms (5000)",
+    "timer10": "1.0 ms (10000)",
+    "customGames": "Game tùy chỉnh thêm (.exe)",
+    "suspendList": "Ứng dụng nền tạm dừng khi chơi (.exe)",
+    "exePlaceholder": "Ví dụ: chrome.exe",
+    "add": "Thêm"
   },
   "pillar": {
     "cpuPower": "CPU & Nguồn",

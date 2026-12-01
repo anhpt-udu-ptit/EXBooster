@@ -57,6 +57,13 @@ pub enum Action {
     AmdResetShaderCache,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProcInfo {
+    pub pid: u32,
+    pub name: String,
+}
+
 pub trait OsContext: Send + Sync {
     /// Returns `Ok(None)` if the key or value is missing; `Err(UnsupportedRegType)` for other registry types.
     fn reg_get(&self, key: &RegKey) -> Result<Option<RegValue>>;
@@ -98,6 +105,13 @@ pub trait OsContext: Send + Sync {
     fn is_elevated(&self) -> bool;
     fn run_action(&self, action: Action) -> Result<String>;
     fn ping_ms(&self, ip: std::net::Ipv4Addr, timeout_ms: u32) -> Option<u32>;
+
+    fn list_processes(&self) -> Result<Vec<ProcInfo>>;
+    fn set_priority_high(&self, pid: u32) -> Result<()>;
+    fn suspend_process(&self, pid: u32) -> Result<()>;
+    fn resume_process(&self, pid: u32) -> Result<()>;
+    fn set_timer_resolution(&self, resolution_100ns: Option<u32>) -> Result<()>;
+    fn memory_available_mb(&self) -> u64;
 
     fn create_restore_point(&self, description: &str) -> Result<()>;
     fn query_hardware(&self) -> Result<crate::hardware::RawHardware>;

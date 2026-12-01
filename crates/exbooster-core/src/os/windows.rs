@@ -8,7 +8,10 @@ use winreg::enums::{RegType, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_SET_VALU
 use winreg::{RegKey as WinRegKey, RegValue as WinRegValue};
 
 use crate::hardware::RawHardware;
-use crate::os::{adlx, native, nvapi, Action, Hive, NicAdapter, NicProp, OsContext, PowerScheme, RegKey, RegValue};
+use crate::os::{
+    adlx, native, nvapi, Action, Hive, NicAdapter, NicProp, OsContext, PowerScheme, ProcInfo,
+    RegKey, RegValue,
+};
 use crate::{CoreError, Result};
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -559,6 +562,34 @@ impl OsContext for WindowsOs {
 
     fn ping_ms(&self, ip: Ipv4Addr, timeout_ms: u32) -> Option<u32> {
         native::ping(ip, timeout_ms)
+    }
+
+    fn list_processes(&self) -> Result<Vec<ProcInfo>> {
+        let raw = native::list_processes()?;
+        Ok(raw
+            .into_iter()
+            .map(|(pid, name)| ProcInfo { pid, name })
+            .collect())
+    }
+
+    fn set_priority_high(&self, pid: u32) -> Result<()> {
+        native::set_priority_high(pid)
+    }
+
+    fn suspend_process(&self, pid: u32) -> Result<()> {
+        native::suspend_process(pid)
+    }
+
+    fn resume_process(&self, pid: u32) -> Result<()> {
+        native::resume_process(pid)
+    }
+
+    fn set_timer_resolution(&self, resolution_100ns: Option<u32>) -> Result<()> {
+        native::set_timer_resolution(resolution_100ns)
+    }
+
+    fn memory_available_mb(&self) -> u64 {
+        native::memory_available_mb()
     }
 
     fn create_restore_point(&self, description: &str) -> Result<()> {

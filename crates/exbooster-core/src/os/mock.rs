@@ -1,10 +1,12 @@
 use std::collections::{BTreeSet, HashMap};
 use std::net::Ipv4Addr;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use crate::hardware::RawHardware;
-use crate::os::{Action, Hive, NicAdapter, NicProp, OsContext, PowerScheme, RegKey, RegValue};
+use crate::os::{
+    Action, Hive, NicAdapter, NicProp, OsContext, PowerScheme, ProcInfo, RegKey, RegValue,
+};
 use crate::{CoreError, Result};
 
 pub struct MockOsContext {
@@ -24,6 +26,12 @@ pub struct MockOsContext {
     pub elevated: AtomicBool,
     pub actions: Mutex<Vec<Action>>,
     pings: Mutex<HashMap<Ipv4Addr, Option<u32>>>,
+    pub processes: Mutex<Vec<ProcInfo>>,
+    pub high_priority_pids: Mutex<BTreeSet<u32>>,
+    pub fail_priority_pids: Mutex<BTreeSet<u32>>,
+    pub suspended_pids: Mutex<BTreeSet<u32>>,
+    pub timer_resolution: Mutex<Option<u32>>,
+    pub avail_memory_mb: AtomicU64,
     pub restore_points: Mutex<Vec<String>>,
     pub fail_restore_point: AtomicBool,
     pub fail_next_set: AtomicBool,
@@ -85,6 +93,12 @@ impl MockOsContext {
             elevated: AtomicBool::new(true),
             actions: Mutex::new(Vec::new()),
             pings: Mutex::new(HashMap::new()),
+            processes: Mutex::new(Vec::new()),
+            high_priority_pids: Mutex::new(BTreeSet::new()),
+            fail_priority_pids: Mutex::new(BTreeSet::new()),
+            suspended_pids: Mutex::new(BTreeSet::new()),
+            timer_resolution: Mutex::new(None),
+            avail_memory_mb: AtomicU64::new(8192),
             restore_points: Mutex::new(Vec::new()),
             fail_restore_point: AtomicBool::new(false),
             fail_next_set: AtomicBool::new(false),
@@ -414,6 +428,37 @@ impl OsContext for MockOsContext {
             .get(&ip)
             .copied()
             .unwrap_or(Some(12))
+    }
+
+    fn list_processes(&self) -> Result<Vec<ProcInfo>> {
+        Ok(self.processes.lock().unwrap().clone())
+    }
+
+    fn set_priority_high(&self, pid: u32) -> Result<()> {
+        if self.fail_priority_pids.lock().unwrap().contains(&pid) {
+            return Err(CoreError::Command("access denied by anti-cheat".into()));
+        }
+        self.high_priority_pids.lock().unwrap().insert(pid);
+        Ok(())
+    }
+
+    fn suspend_process(&self, pid: u32) -> Result<()> {
+        self.suspended_pids.lock().unwrap().insert(pid);
+        Ok(())
+    }
+
+    fn resume_process(&self, pid: u32) -> Result<()> {
+        self.suspended_pids.lock().unwrap().remove(&pid);
+        Ok(())
+    }
+
+    fn set_timer_resolution(&self, resolution_100ns: Option<u32>) -> Result<()> {
+        *self.timer_resolution.lock().unwrap() = resolution_100ns;
+        Ok(())
+    }
+
+    fn memory_available_mb(&self) -> u64 {
+        self.avail_memory_mb.load(Ordering::SeqCst)
     }
 
     fn create_restore_point(&self, description: &str) -> Result<()> {

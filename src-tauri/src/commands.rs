@@ -5,6 +5,7 @@ use serde::Serialize;
 use tauri::State;
 
 use exbooster_core::cleaner::{self, CleanReport, ScanEntry};
+use exbooster_core::gamemode::GameStateView;
 use exbooster_core::hardware::{detect, HardwareProfile};
 use exbooster_core::os::Action;
 use exbooster_core::settings::{self, DnsProvider, Settings};
@@ -321,4 +322,9 @@ pub fn save_benchmark_report(
 #[tauri::command(async)]
 pub fn list_reports(state: State<'_, AppState>) -> Result<Vec<BenchmarkReport>, String> {
     telemetry::list_reports(&state.reports_dir).map_err(|e| e.to_string())
+}
+
+#[tauri::command(async)]
+pub fn get_game_state(state: State<'_, AppState>) -> Result<GameStateView, String> {
+    Ok(state.game_state.lock().map_err(|e| e.to_string())?.clone())
 }
