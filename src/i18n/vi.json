@@ -10,6 +10,8 @@
   "nav": {
     "home": "Trang chủ",
     "tweaks": "Tinh chỉnh",
+    "cleaner": "Dọn rác",
+    "monitor": "Giám sát",
     "restore": "Khôi phục",
     "settings": "Cài đặt"
   },
@@ -60,7 +62,58 @@
     "appliedCount": "Đã áp dụng",
     "alreadyCount": "Đã có sẵn",
     "failedCount": "Thất bại",
-    "rebootNotice": "Một số tinh chỉnh cần khởi động lại Windows để có hiệu lực hoàn toàn."
+    "rebootNotice": "Một số tinh chỉnh cần khởi động lại Windows để có hiệu lực hoàn toàn.",
+    "stageBefore": "Đang đo trước...",
+    "stageBoost": "Đang tối ưu...",
+    "stageAfter": "Đang đo sau...",
+    "beforeAfterTitle": "So sánh Trước vs Sau",
+    "metric": "Chỉ số",
+    "before": "Trước",
+    "after": "Sau"
+  },
+  "cleaner": {
+    "title": "Dọn dẹp an toàn (Allowlist cứng)",
+    "subtitle": "Chỉ quét và dọn thư mục tạm/Shader Cache hợp lệ; không bao giờ chạm thư mục game hoặc theo symlink/junction.",
+    "scan": "Quét lại",
+    "clean": "Dọn đã chọn",
+    "files": "tệp",
+    "confirmTitle": "Xác nhận dọn rác",
+    "confirmBody": "Các tệp tạm và shader cache đã chọn sẽ bị xóa vĩnh viễn. Tệp đang được sử dụng sẽ được bỏ qua.",
+    "cleanedSummary": "Đã giải phóng {{freed}} ({{deleted}} tệp đã xóa, {{skipped}} tệp bỏ qua).",
+    "target": {
+      "user_temp": "Thư mục Temp người dùng (%TEMP%)",
+      "windows_temp": "Windows Temp (C:\\Windows\\Temp)",
+      "dx_shader": "DirectX Shader Cache",
+      "nvidia_shader": "NVIDIA Shader Cache (DXCache / GLCache / NV_Cache)",
+      "amd_shader": "AMD Shader Cache",
+      "wu_download": "Windows Update Download Cache",
+      "recycle_bin": "Thùng rác (Recycle Bin)"
+    }
+  },
+  "monitor": {
+    "title": "Giám sát phần cứng & Benchmark",
+    "subtitle": "Cập nhật mỗi 1 giây khi mở trang này (NVML / ADLX / PDH + Ping + Timer).",
+    "runBenchmark": "Chạy Benchmark 5 giây",
+    "cpu": "CPU",
+    "ram": "RAM đang dùng",
+    "ping": "Ping (1.1.1.1)",
+    "timer": "Timer Resolution",
+    "gpuUtil": "Tải GPU",
+    "temp": "Nhiệt độ",
+    "vram": "VRAM",
+    "latestBench": "Kết quả Benchmark mới nhất",
+    "reportsTitle": "Lịch sử Before / After",
+    "noReports": "Chưa có báo cáo Benchmark nào."
+  },
+  "delta": {
+    "cpuAvg": "CPU trung bình (%)",
+    "gpuAvg": "GPU trung bình (%)",
+    "ramUsedMb": "RAM đang dùng (MB)",
+    "processCount": "Số tiến trình",
+    "pingAvg": "Ping trung bình (ms)",
+    "pingJitter": "Jitter (ms)",
+    "pingLossPct": "Mất gói (%)",
+    "timerResMs": "Timer Resolution (ms)"
   },
   "pillar": {
     "cpuPower": "CPU & Nguồn",

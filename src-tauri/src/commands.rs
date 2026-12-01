@@ -1,12 +1,16 @@
 use std::net::Ipv4Addr;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 use tauri::State;
 
+use exbooster_core::cleaner::{self, CleanReport, ScanEntry};
 use exbooster_core::hardware::{detect, HardwareProfile};
 use exbooster_core::os::Action;
 use exbooster_core::settings::{self, DnsProvider, Settings};
 use exbooster_core::snapshot::{RestoreReport, Session};
+use exbooster_core::telemetry::windows::{capture_benchmark as win_capture_benchmark, Sampler};
+use exbooster_core::telemetry::{self, Benchmark, BenchmarkReport, Sample};
 use exbooster_core::tweaks::indexing::{self, IndexDrive};
 use exbooster_core::tweaks::startup::{self, StartupEntry};
 use exbooster_core::tweaks::{self, Pillar, SmartBoostReport, Tier, TweakCtx};
@@ -258,4 +262,63 @@ pub fn set_index_excluded(
         settings: &cfg,
     };
     indexing::set_excluded(&ctx, &letter, excluded).map_err(|e| e.to_string())
+}
+
+#[tauri::command(async)]
+pub fn cleaner_scan() -> Vec<ScanEntry> {
+    let targets = cleaner::default_targets();
+    cleaner::scan(&targets)
+}
+
+#[tauri::command(async)]
+pub fn cleaner_clean(state: State<'_, AppState>, ids: Vec<String>) -> Result<CleanReport, String> {
+    let _guard = state.op_lock.lock().map_err(|e| e.to_string())?;
+    let targets = cleaner::default_targets();
+    Ok(cleaner::clean(&targets, &ids))
+}
+
+#[tauri::command(async)]
+pub fn get_telemetry(state: State<'_, AppState>) -> Result<Sample, String> {
+    let mut guard = state.sampler.lock().map_err(|e| e.to_string())?;
+    if guard.is_none() {
+        *guard = Some(Sampler::new().map_err(|e| e.to_string())?);
+    }
+    let sampler = guard.as_mut().ok_or("sampler unavailable")?;
+    Ok(sampler.sample(Ipv4Addr::new(1, 1, 1, 1)))
+}
+
+#[tauri::command(async)]
+pub fn capture_benchmark(seconds: Option<u64>) -> Result<Benchmark, String> {
+    win_capture_benchmark(seconds.unwrap_or(5), Ipv4Addr::new(1, 1, 1, 1))
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(async)]
+pub fn save_benchmark_report(
+    state: State<'_, AppState>,
+    before: Benchmark,
+    after: Benchmark,
+    smart_boost: SmartBoostReport,
+) -> Result<BenchmarkReport, String> {
+    let _guard = state.op_lock.lock().map_err(|e| e.to_string())?;
+    let id = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis()
+        .to_string();
+    let deltas = telemetry::compare(&before, &after);
+    let report = BenchmarkReport {
+        id,
+        before,
+        after,
+        deltas,
+        smart_boost,
+    };
+    telemetry::save_report(&state.reports_dir, &report).map_err(|e| e.to_string())?;
+    Ok(report)
+}
+
+#[tauri::command(async)]
+pub fn list_reports(state: State<'_, AppState>) -> Result<Vec<BenchmarkReport>, String> {
+    telemetry::list_reports(&state.reports_dir).map_err(|e| e.to_string())
 }

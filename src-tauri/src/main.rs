@@ -10,6 +10,8 @@ use exbooster_core::os::windows::WindowsOs;
 use exbooster_core::os::OsContext;
 use exbooster_core::settings::{self, Settings};
 use exbooster_core::snapshot::{default_dir, SnapshotStore};
+use exbooster_core::telemetry;
+use exbooster_core::telemetry::windows::Sampler;
 
 pub(crate) struct AppState {
     pub os: Arc<dyn OsContext>,
@@ -18,6 +20,8 @@ pub(crate) struct AppState {
     pub hw: OnceLock<HardwareProfile>,
     pub settings: Mutex<Settings>,
     pub settings_path: PathBuf,
+    pub sampler: Mutex<Option<Sampler>>,
+    pub reports_dir: PathBuf,
 }
 
 fn main() {
@@ -30,6 +34,8 @@ fn main() {
         hw: OnceLock::new(),
         settings: Mutex::new(initial_settings),
         settings_path,
+        sampler: Mutex::new(None),
+        reports_dir: telemetry::reports_dir(),
     };
 
     tauri::Builder::default()
@@ -52,6 +58,12 @@ fn main() {
             commands::set_startup,
             commands::list_index_drives,
             commands::set_index_excluded,
+            commands::cleaner_scan,
+            commands::cleaner_clean,
+            commands::get_telemetry,
+            commands::capture_benchmark,
+            commands::save_benchmark_report,
+            commands::list_reports,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EXBooster");

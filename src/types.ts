@@ -124,4 +124,65 @@ export interface IndexDrive {
   excluded: boolean;
 }
 
-export type PageId = "home" | "tweaks" | "restore" | "settings";
+export interface ScanEntry {
+  id: string;
+  bytes: number;
+  files: number;
+}
+
+export interface CleanReport {
+  freedBytes: number;
+  deleted: number;
+  skipped: number;
+}
+
+export interface GpuSample {
+  name: string;
+  utilPct: number;
+  tempC: number | null;
+  vramUsedMb: number | null;
+}
+
+export interface Sample {
+  cpuPct: number;
+  gpu: GpuSample[];
+  ramUsedMb: number;
+  ramTotalMb: number;
+  pingMs: number | null;
+  timerResMs: number;
+}
+
+export interface Benchmark {
+  takenAt: number;
+  cpuAvg: number;
+  gpuAvg: number;
+  ramUsedMb: number;
+  processCount: number;
+  pingAvg: number | null;
+  pingJitter: number | null;
+  pingLossPct: number;
+  timerResMs: number;
+}
+
+export interface Delta {
+  metric: string;
+  before: number;
+  after: number;
+  better: boolean;
+}
+
+export interface BenchmarkReport {
+  id: string;
+  before: Benchmark;
+  after: Benchmark;
+  deltas: Delta[];
+  smartBoost: SmartBoostReport;
+}
+
+export type PageId =
+  | "home"
+  | "tweaks"
+  | "cleaner"
+  | "monitor"
+  | "restore"
+  | "settings";

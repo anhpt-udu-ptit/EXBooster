@@ -3,7 +3,12 @@ import { invoke } from "@tauri-apps/api/core";
 import { Rocket } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ConfirmModal from "../components/ConfirmModal";
-import { HardwareProfile, SmartBoostReport } from "../types";
+import {
+  Benchmark,
+  BenchmarkReport,
+  HardwareProfile,
+  SmartBoostReport,
+} from "../types";
 
 interface HomeProps {
   profile: HardwareProfile | null;
@@ -25,20 +30,42 @@ export default function Home({
   const { t } = useTranslation();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<string | null>(null);
   const [report, setReport] = useState<SmartBoostReport | null>(null);
+  const [benchReport, setBenchReport] = useState<BenchmarkReport | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   const runSmartBoost = async () => {
     setConfirmOpen(false);
     setBusy(true);
     setErr(null);
+    setBenchReport(null);
     try {
-      const res = await invoke<SmartBoostReport>("smart_boost");
-      setReport(res);
+      setStage(t("home.stageBefore"));
+      const before = await invoke<Benchmark>("capture_benchmark", {
+        seconds: 5,
+      });
+
+      setStage(t("home.stageBoost"));
+      const boostRes = await invoke<SmartBoostReport>("smart_boost");
+      setReport(boostRes);
       onChanged();
+
+      setStage(t("home.stageAfter"));
+      const after = await invoke<Benchmark>("capture_benchmark", {
+        seconds: 5,
+      });
+
+      const saved = await invoke<BenchmarkReport>("save_benchmark_report", {
+        before,
+        after,
+        smartBoost: boostRes,
+      });
+      setBenchReport(saved);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
+      setStage(null);
       setBusy(false);
     }
   };
@@ -60,7 +87,7 @@ export default function Home({
             className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-300 disabled:opacity-50"
           >
             <Rocket className="h-4 w-4" />
-            {busy ? t("common.working") : t("home.smartBoost")}
+            {busy ? stage ?? t("common.working") : t("home.smartBoost")}
           </button>
         </div>
 
@@ -113,6 +140,44 @@ export default function Home({
                 ))}
               </ul>
             )}
+          </div>
+        )}
+
+        {benchReport && (
+          <div className="mt-4 space-y-2 rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+            <h3 className="text-sm font-semibold text-slate-100">
+              {t("home.beforeAfterTitle")}
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-slate-800 text-slate-400">
+                  <tr>
+                    <th className="py-2 pr-4">{t("home.metric")}</th>
+                    <th className="py-2 pr-4">{t("home.before")}</th>
+                    <th className="py-2">{t("home.after")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60">
+                  {benchReport.deltas.map((d) => (
+                    <tr key={d.metric}>
+                      <td className="py-2 pr-4 text-slate-300">
+                        {t(`delta.${d.metric}`)}
+                      </td>
+                      <td className="py-2 pr-4 font-mono text-slate-400">
+                        {d.before.toFixed(2)}
+                      </td>
+                      <td
+                        className={`py-2 font-mono font-semibold ${
+                          d.better ? "text-emerald-400" : "text-slate-200"
+                        }`}
+                      >
+                        {d.after.toFixed(2)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>

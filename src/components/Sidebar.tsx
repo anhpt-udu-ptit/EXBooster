@@ -1,4 +1,12 @@
-import { Home, Sliders, History, Settings, Zap } from "lucide-react";
+import {
+  Activity,
+  History,
+  Home,
+  Settings,
+  Sliders,
+  Sparkles,
+  Zap,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageId } from "../types";
 
@@ -18,6 +26,8 @@ export default function Sidebar({
   const items: { id: PageId; label: string; icon: typeof Home }[] = [
     { id: "home", label: t("nav.home"), icon: Home },
     { id: "tweaks", label: t("nav.tweaks"), icon: Sliders },
+    { id: "cleaner", label: t("nav.cleaner"), icon: Sparkles },
+    { id: "monitor", label: t("nav.monitor"), icon: Activity },
     { id: "restore", label: t("nav.restore"), icon: History },
     { id: "settings", label: t("nav.settings"), icon: Settings },
   ];

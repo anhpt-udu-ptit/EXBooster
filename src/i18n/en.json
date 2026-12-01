@@ -10,6 +10,8 @@
   "nav": {
     "home": "Home",
     "tweaks": "Tweaks",
+    "cleaner": "Cleaner",
+    "monitor": "Monitor",
     "restore": "Restore",
     "settings": "Settings"
   },
@@ -60,7 +62,58 @@
     "appliedCount": "Applied",
     "alreadyCount": "Already set",
     "failedCount": "Failed",
-    "rebootNotice": "Some tweaks require a Windows reboot to take full effect."
+    "rebootNotice": "Some tweaks require a Windows reboot to take full effect.",
+    "stageBefore": "Measuring before...",
+    "stageBoost": "Applying boost...",
+    "stageAfter": "Measuring after...",
+    "beforeAfterTitle": "Before vs After Comparison",
+    "metric": "Metric",
+    "before": "Before",
+    "after": "After"
+  },
+  "cleaner": {
+    "title": "Safe Cleaner (Strict Allowlist)",
+    "subtitle": "Only scans and cleans allowlisted temp and shader cache paths; never touches game directories or follows symlinks/junctions.",
+    "scan": "Rescan",
+    "clean": "Clean Selected",
+    "files": "files",
+    "confirmTitle": "Confirm Cleanup",
+    "confirmBody": "Selected temp and shader cache files will be permanently deleted. In-use files are safely skipped.",
+    "cleanedSummary": "Freed {{freed}} ({{deleted}} deleted, {{skipped}} skipped).",
+    "target": {
+      "user_temp": "User Temp (%TEMP%)",
+      "windows_temp": "Windows Temp (C:\\Windows\\Temp)",
+      "dx_shader": "DirectX Shader Cache",
+      "nvidia_shader": "NVIDIA Shader Cache (DXCache / GLCache / NV_Cache)",
+      "amd_shader": "AMD Shader Cache",
+      "wu_download": "Windows Update Download Cache",
+      "recycle_bin": "Recycle Bin"
+    }
+  },
+  "monitor": {
+    "title": "Hardware Monitor & Benchmark",
+    "subtitle": "Polls every 1s while this page is open (NVML / ADLX / PDH + Ping + Timer).",
+    "runBenchmark": "Run 5s Benchmark",
+    "cpu": "CPU",
+    "ram": "RAM Used",
+    "ping": "Ping (1.1.1.1)",
+    "timer": "Timer Resolution",
+    "gpuUtil": "GPU Load",
+    "temp": "Temperature",
+    "vram": "VRAM",
+    "latestBench": "Latest Benchmark",
+    "reportsTitle": "Before / After History",
+    "noReports": "No benchmark reports saved yet."
+  },
+  "delta": {
+    "cpuAvg": "Avg CPU (%)",
+    "gpuAvg": "Avg GPU (%)",
+    "ramUsedMb": "RAM Used (MB)",
+    "processCount": "Processes",
+    "pingAvg": "Avg Ping (ms)",
+    "pingJitter": "Jitter (ms)",
+    "pingLossPct": "Packet Loss (%)",
+    "timerResMs": "Timer Resolution (ms)"
   },
   "pillar": {
     "cpuPower": "CPU & Power",

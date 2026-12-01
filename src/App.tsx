@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import Layout from "./components/Layout";
+import Cleaner from "./pages/Cleaner";
 import Home from "./pages/Home";
+import Monitor from "./pages/Monitor";
 import Restore from "./pages/Restore";
 import Settings from "./pages/Settings";
 import Tweaks from "./pages/Tweaks";
@@ -93,6 +95,8 @@ export default function App() {
           onSnapshotsChanged={refreshSnapshots}
         />
       )}
+      {page === "cleaner" && <Cleaner />}
+      {page === "monitor" && <Monitor />}
       {page === "restore" && <Restore onChanged={refreshSnapshots} />}
       {page === "settings" && (
         <Settings settings={settings} onChanged={setSettings} />
