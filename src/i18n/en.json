@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "EXBooster",
+    "subtitle": "Hardware-aware Windows optimizer for gamers"
+  },
+  "lang": {
+    "switch": "Tiếng Việt"
+  },
+  "hw": {
+    "title": "Hardware Profile",
+    "formFactor": "Form Factor",
+    "laptop": "Laptop",
+    "desktop": "Desktop",
+    "cpu": "CPU",
+    "hybrid": "Hybrid (P/E-core)",
+    "x3d": "3D V-Cache (X3D)",
+    "multiCcd": "Multi-CCD",
+    "gpu": "GPU",
+    "ram": "RAM",
+    "disks": "Storage",
+    "loading": "Detecting hardware...",
+    "error": "Failed to load system data"
+  },
+  "snap": {
+    "count": "Saved snapshots"
+  }
+}

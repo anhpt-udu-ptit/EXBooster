@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "EXBooster",
+    "subtitle": "Tối ưu hóa Windows chuyên sâu cho game thủ"
+  },
+  "lang": {
+    "switch": "English"
+  },
+  "hw": {
+    "title": "Hồ sơ phần cứng",
+    "formFactor": "Loại máy",
+    "laptop": "Laptop",
+    "desktop": "Desktop",
+    "cpu": "CPU",
+    "hybrid": "Hybrid (P/E-core)",
+    "x3d": "3D V-Cache (X3D)",
+    "multiCcd": "Multi-CCD",
+    "gpu": "GPU",
+    "ram": "RAM",
+    "disks": "Ổ cứng",
+    "loading": "Đang nhận diện phần cứng...",
+    "error": "Không thể tải dữ liệu hệ thống"
+  },
+  "snap": {
+    "count": "Số snapshot đã lưu"
+  }
+}
