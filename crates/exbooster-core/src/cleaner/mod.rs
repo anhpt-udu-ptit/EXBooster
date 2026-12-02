@@ -25,6 +25,39 @@ pub struct CleanReport {
     pub skipped: u64,
 }
 
+fn is_safe_root(path: &Path) -> bool {
+    if path.as_os_str().is_empty() || path.parent().is_none() {
+        return false;
+    }
+    let raw = path.to_string_lossy();
+    let trimmed = raw
+        .strip_prefix(r"\\?\")
+        .unwrap_or(&raw)
+        .trim_end_matches(['\\', '/'])
+        .to_ascii_lowercase();
+    if trimmed.is_empty() || trimmed.len() <= 2 && trimmed.ends_with(':') {
+        return false;
+    }
+    let blocked_exact = [
+        r"c:\windows",
+        r"c:\program files",
+        r"c:\program files (x86)",
+        r"c:\users",
+    ];
+    if blocked_exact.contains(&trimmed.as_str()) {
+        return false;
+    }
+    if let Ok(profile) = std::env::var("USERPROFILE") {
+        let norm_profile = profile
+            .trim_end_matches(['\\', '/'])
+            .to_ascii_lowercase();
+        if !norm_profile.is_empty() && trimmed == norm_profile {
+            return false;
+        }
+    }
+    true
+}
+
 pub fn default_targets() -> Vec<CleanTarget> {
     let user_temp = std::env::temp_dir();
     let local_app = std::env::var_os("LOCALAPPDATA")
@@ -34,7 +67,7 @@ pub fn default_targets() -> Vec<CleanTarget> {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"));
 
-    vec![
+    let mut targets = vec![
         CleanTarget {
             id: "user_temp",
             roots: vec![user_temp],
@@ -84,7 +117,11 @@ pub fn default_targets() -> Vec<CleanTarget> {
             id: "recycle_bin",
             roots: Vec::new(),
         },
-    ]
+    ];
+    for t in &mut targets {
+        t.roots.retain(|r| is_safe_root(r));
+    }
+    targets
 }
 
 fn is_reparse_point(meta: &fs::Metadata) -> bool {
@@ -102,7 +139,7 @@ fn is_reparse_point(meta: &fs::Metadata) -> bool {
     false
 }
 
-pub fn is_allowed(path: &Path, roots: &[PathBuf]) -> bool {
+fn is_allowed_canon(path: &Path, canon_roots: &[PathBuf]) -> bool {
     if path
         .components()
         .any(|c| matches!(c, Component::ParentDir))
@@ -121,13 +158,18 @@ pub fn is_allowed(path: &Path, roots: &[PathBuf]) -> bool {
         return false;
     };
 
-    roots.iter().any(|root| {
-        if let Ok(canon_root) = fs::canonicalize(root) {
-            canon_path.starts_with(&canon_root) && canon_path != canon_root
-        } else {
-            false
-        }
-    })
+    canon_roots
+        .iter()
+        .any(|canon_root| canon_path.starts_with(canon_root) && &canon_path != canon_root)
+}
+
+pub fn is_allowed(path: &Path, roots: &[PathBuf]) -> bool {
+    let canon_roots: Vec<PathBuf> = roots
+        .iter()
+        .filter(|r| is_safe_root(r))
+        .filter_map(|r| fs::canonicalize(r).ok())
+        .collect();
+    is_allowed_canon(path, &canon_roots)
 }
 
 fn scan_dir(dir: &Path, bytes: &mut u64, files: &mut u64) {
@@ -157,7 +199,7 @@ fn scan_dir(dir: &Path, bytes: &mut u64, files: &mut u64) {
     }
 }
 
-fn clean_dir(dir: &Path, roots: &[PathBuf], is_root: bool, report: &mut CleanReport) {
+fn clean_dir(dir: &Path, canon_roots: &[PathBuf], is_root: bool, report: &mut CleanReport) {
     let Ok(meta) = fs::symlink_metadata(dir) else {
         return;
     };
@@ -172,12 +214,12 @@ fn clean_dir(dir: &Path, roots: &[PathBuf], is_root: bool, report: &mut CleanRep
         let Ok(m) = fs::symlink_metadata(&path) else {
             continue;
         };
-        if is_reparse_point(&m) || !is_allowed(&path, roots) {
+        if is_reparse_point(&m) || !is_allowed_canon(&path, canon_roots) {
             report.skipped += 1;
             continue;
         }
         if m.is_dir() {
-            clean_dir(&path, roots, false, report);
+            clean_dir(&path, canon_roots, false, report);
             let _ = fs::remove_dir(&path);
         } else if m.is_file() {
             let size = m.len();
@@ -192,7 +234,7 @@ fn clean_dir(dir: &Path, roots: &[PathBuf], is_root: bool, report: &mut CleanRep
             }
         }
     }
-    if !is_root && is_allowed(dir, roots) {
+    if !is_root && is_allowed_canon(dir, canon_roots) {
         let _ = fs::remove_dir(dir);
     }
 }
@@ -253,7 +295,9 @@ pub fn scan(targets: &[CleanTarget]) -> Vec<ScanEntry> {
                 let mut bytes = 0u64;
                 let mut files = 0u64;
                 for root in &t.roots {
-                    scan_dir(root, &mut bytes, &mut files);
+                    if is_safe_root(root) {
+                        scan_dir(root, &mut bytes, &mut files);
+                    }
                 }
                 ScanEntry {
                     id: t.id.to_string(),
@@ -274,8 +318,14 @@ pub fn clean(targets: &[CleanTarget], ids: &[String]) -> CleanReport {
         if t.id == "recycle_bin" {
             empty_recycle_bin(&mut report);
         } else {
-            for root in &t.roots {
-                clean_dir(root, &t.roots, true, &mut report);
+            let safe_roots: Vec<&PathBuf> =
+                t.roots.iter().filter(|r| is_safe_root(r)).collect();
+            let canon_roots: Vec<PathBuf> = safe_roots
+                .iter()
+                .filter_map(|r| fs::canonicalize(r).ok())
+                .collect();
+            for root in safe_roots {
+                clean_dir(root, &canon_roots, true, &mut report);
             }
         }
     }
@@ -407,5 +457,15 @@ mod tests {
         let rep = clean(&targets, &["jtest".into()]);
         assert_eq!(rep.deleted, 0);
         assert!(game_file.exists(), "game file through junction was deleted!");
+    }
+
+    #[test]
+    fn cleaner_rejects_drive_root_as_target() {
+        assert!(!is_safe_root(Path::new(r"C:\")));
+        assert!(!is_safe_root(Path::new(r"D:\")));
+        assert!(!is_safe_root(Path::new(r"C:\Windows")));
+        assert!(!is_safe_root(Path::new(r"C:\Program Files")));
+        assert!(!is_safe_root(Path::new("")));
+        assert!(is_safe_root(Path::new(r"C:\Windows\Temp")));
     }
 }

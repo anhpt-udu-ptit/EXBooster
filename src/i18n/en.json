@@ -14,7 +14,24 @@
     "cleaner": "Cleaner",
     "monitor": "Monitor",
     "restore": "Restore",
-    "settings": "Settings"
+    "settings": "Settings",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "window": {
+    "refresh": "Rescan entire system",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore down",
+    "close": "Close"
+  },
+  "loader": {
+    "bootTitle": "Scanning system before launching...",
+    "refreshTitle": "Refreshing all system diagnostics...",
+    "stepHardware": "Detecting hardware profile, privileges & settings...",
+    "stepTweaks": "Inspecting all 47 system tweaks...",
+    "stepBackground": "Scanning background processes & persistence vectors...",
+    "stepReady": "System scan complete."
   },
   "common": {
     "confirm": "Confirm",
@@ -55,7 +72,7 @@
     "count": "Saved snapshots"
   },
   "home": {
-    "smartBoost": "Run Smart Boost",
+    "smartBoost": "Smart Boost",
     "smartBoostDesc": "Automatically apply safe, hardware-appropriate optimizations with full atomic snapshot backup.",
     "smartConfirmTitle": "Confirm Smart Boost",
     "smartConfirmBody": "EXBooster will save a snapshot of original settings and apply safe optimizations tailored to your hardware.",
@@ -70,17 +87,24 @@
     "beforeAfterTitle": "Before vs After Comparison",
     "metric": "Metric",
     "before": "Before",
-    "after": "After"
+    "after": "After",
+    "readyStatus": "Ready to optimize",
+    "optimizingStatus": "Running Smart Boost",
+    "hwSummarySubtitle": "Detected automatically to select safe hardware-specific tweaks"
   },
   "cleaner": {
     "title": "Safe Cleaner (Strict Allowlist)",
     "subtitle": "Only scans and cleans allowlisted temp and shader cache paths; never touches game directories or follows symlinks/junctions.",
-    "scan": "Rescan",
-    "clean": "Clean Selected",
+    "scan": "Scan",
+    "clean": "Clean",
+    "autoSelectSafe": "Auto-Select Safe",
     "files": "files",
     "confirmTitle": "Confirm Cleanup",
     "confirmBody": "Selected temp and shader cache files will be permanently deleted. In-use files are safely skipped.",
     "cleanedSummary": "Freed {{freed}} ({{deleted}} deleted, {{skipped}} skipped).",
+    "gameGuardTitle": "Game Directory Guard Active",
+    "gameGuardDesc": "Strict allowlist scans system temp and driver shader caches only; game folders and symlinks/junctions are blocked.",
+    "selectedSummary": "Total selected size",
     "target": {
       "user_temp": "User Temp (%TEMP%)",
       "windows_temp": "Windows Temp (C:\\Windows\\Temp)",
@@ -94,17 +118,38 @@
   "monitor": {
     "title": "Hardware Monitor & Benchmark",
     "subtitle": "Polls every 1s while this page is open (NVML / ADLX / PDH + Ping + Timer).",
-    "runBenchmark": "Run 5s Benchmark",
+    "runBenchmark": "Benchmark 5s",
     "cpu": "CPU",
+    "cpuFreqNa": "Base clock N/A",
     "ram": "RAM Used",
+    "ramAvail": "Avail",
+    "ramCommit": "Commit",
     "ping": "Ping (1.1.1.1)",
     "timer": "Timer Resolution",
+    "diskIo": "Disk I/O",
+    "networkIo": "Network I/O",
+    "processes": "Processes",
+    "uptime": "Uptime",
     "gpuUtil": "GPU Load",
     "temp": "Temperature",
     "vram": "VRAM",
+    "gpuClock": "Clock",
+    "gpuPower": "Power",
+    "gpuFan": "Fan",
+    "serversTitle": "Game Server Ping",
+    "serversSubtitle": "Parallel ICMP ping and jitter check to regional Valorant / FPS game hubs.",
+    "pingServers": "Ping Servers",
+    "serverStatus": {
+      "good": "Good",
+      "ok": "OK",
+      "high": "High",
+      "unreachable": "Offline"
+    },
     "latestBench": "Latest Benchmark",
     "reportsTitle": "Before / After History",
-    "noReports": "No benchmark reports saved yet."
+    "noReports": "No benchmark reports saved yet.",
+    "waitingSample": "Sampling hardware sensors...",
+    "liveBadge": "Live 1Hz"
   },
   "delta": {
     "cpuAvg": "Avg CPU (%)",
@@ -129,7 +174,61 @@
     "customGames": "Additional Game Executables (.exe)",
     "suspendList": "Background Apps to Pause (.exe)",
     "exePlaceholder": "e.g. chrome.exe",
-    "add": "Add"
+    "add": "Add",
+    "autoSelect": "Auto-Select",
+    "valorantReady": "Valorant Ready"
+  },
+  "networkTools": {
+    "title": "Network Check & Repair",
+    "subtitle": "Measure router vs external ping, jitter, loss and clean Windows DNS/ARP safely.",
+    "networkCheck": "Network Check",
+    "fixNetwork": "Fix Network",
+    "autoDns": "Auto DNS",
+    "resetStack": "Reset Stack",
+    "resetStackConfirmTitle": "Reset Network Stack?",
+    "resetStackConfirmBody": "This resets Windows Winsock and TCP/IP stack, briefly dropping internet for 2-5 seconds.",
+    "fixComplete": "Network cleaned",
+    "pausedHogs": "Paused: {{list}}",
+    "gateway": "Router",
+    "external": "External (1.1.1.1)",
+    "ping": "Ping",
+    "jitter": "Jitter",
+    "loss": "Loss",
+    "wifi": "Wi-Fi",
+    "ethernet": "Ethernet",
+    "mtuOk": "OK",
+    "mtuFrag": "Fragmented",
+    "hogsTitle": "Bandwidth-heavy background apps ({{count}})",
+    "autoDnsChosen": "Fastest DNS applied: {{provider}}",
+    "verdictTitle": {
+      "healthy": "Connection looks healthy",
+      "localPc": "Local PC bandwidth or MTU issue",
+      "localWifiOrRouter": "Wi-Fi or local router instability",
+      "ispOrGameServer": "ISP or upstream route issue"
+    },
+    "verdictDesc": {
+      "healthy": "Both local router and external reachability show low latency, low jitter, and zero loss.",
+      "localPc": "Background updaters/cloud sync or MTU fragmentation detected on this PC. Use Fix Network to clear cache and pause safe hogs.",
+      "localWifiOrRouter": "High ping, jitter, loss, or weak Wi-Fi signal on the hop to your router. Move closer to the router or switch to Ethernet.",
+      "ispOrGameServer": "Local router hop is clean, while external latency/loss happens outside your PC on the ISP route or game server."
+    }
+  },
+  "batch": {
+    "autoSelectSafe": "Auto-Select Safe",
+    "autoSelect": "Auto-Select",
+    "allSafe": "All Safe",
+    "bandwidth": "Bandwidth",
+    "updaters": "Updaters",
+    "clear": "Clear",
+    "apply": "Apply",
+    "pauseInGame": "Pause in Game",
+    "disableStartup": "Disable Startup",
+    "restore": "Restore",
+    "selectedCount": "{{count}} selected",
+    "appliedCount": "Applied {{count}} tweak(s).",
+    "pausedInGameCount": "Added {{count}} app(s) to Game Mode.",
+    "disabledCount": "Disabled {{count}} startup item(s).",
+    "restoredCount": "Restored {{count}} item(s)."
   },
   "pillar": {
     "cpuPower": "CPU & Power",
@@ -148,7 +247,11 @@
     "noDgpu": "No discrete NVIDIA or AMD GPU detected.",
     "noNvidia": "No NVIDIA GPU detected.",
     "noAmd": "No AMD GPU detected or ADLX unavailable.",
-    "noNic": "No active physical NIC supports this property."
+    "noNic": "No active physical NIC supports this property.",
+    "amdX3dMultiCcd": "Skipped on AMD Multi-CCD X3D CPUs (7950X3D/7900X3D/9950X3D) to preserve 3D V-Cache CCD parking.",
+    "notIntelHybrid": "Applies only to Intel Hybrid (P-core + E-core) CPUs.",
+    "noNvme": "No PCIe NVMe SSD detected.",
+    "noTasks": "No matching Windows Telemetry scheduled tasks found on this system."
   },
   "tweaksPage": {
     "expertLocked": "Expert tweaks are locked. Unlock Expert Mode in Settings before applying.",
@@ -167,7 +270,123 @@
     "dnsTitle": "Fast DNS & Direct Ping Check",
     "dnsMeasure": "Measure DNS Ping",
     "dnsProvider": "DNS Provider",
-    "unreachable": "Unreachable"
+    "unreachable": "Unreachable",
+    "filterAll": "All",
+    "filterSafe": "Safe",
+    "filterExpert": "Expert",
+    "emptyFilter": "No tweaks match the selected filter."
+  },
+  "hover": {
+    "detailsBadge": "Details",
+    "inspectDetails": "Inspect technical details for {{name}}",
+    "antiCheatSafe": "Anti-Cheat Safe (User-Mode)",
+    "briefNetworkDrop": "1–2s network reset",
+    "mechanism": "Technical Mechanism",
+    "pros": "Pros",
+    "cons": "Cons",
+    "impact": "Impact & Potential Warnings",
+    "rollback": "Rollback (Atomic Snapshot)"
+  },
+  "rollbackKind": {
+    "registry": "Registry Snapshot",
+    "powerPlan": "Power Plan GUID",
+    "powerValue": "PowerCfg AC/DC Index",
+    "bcd": "BCD Store Entry",
+    "nicProperty": "NIC Advanced Property",
+    "dns": "DNS Interface Baseline",
+    "memoryCompression": "MMAgent State",
+    "nvDrs": "NVAPI DRS Base Profile",
+    "amdAdlx": "AMD ADLX Toggle",
+    "scheduledTask": "Scheduled Task State",
+    "mixed": "Multi-Target Snapshot"
+  },
+  "scanner": {
+    "title": "Deep Background & Stealth Persistence Scanner",
+    "userModeBadge": "User-Mode + Admin (Anti-Cheat Safe)",
+    "subtitle": "Audits running background processes (windowless, hidden tray, Session 0), digital signatures, trigger sources, and auto-start persistence vectors (Registry Run/RunOnce/Policies, Startup folders, Scheduled Tasks, Non-Microsoft Services, UWP, WMI). System/PPL/Anti-Cheat/Defender items are hard-locked Read-Only.",
+    "rescan": "Rescan",
+    "statProcesses": "Total Processes",
+    "statHidden": "Hidden / Windowless",
+    "statSession0": "Session 0",
+    "statUnsigned": "Unsigned",
+    "statPersistence": "Persistence Items",
+    "statProtected": "Protected",
+    "wmiAlert": "Detected {{count}} suspicious WMI Event Subscription(s) in root\\subscription. Shown in Read-Only warning mode to prevent unintended breakage.",
+    "tabProcesses": "Background Processes",
+    "tabPersistence": "Persistence & Stealth Vectors",
+    "searchPlaceholder": "Filter by name, path, publisher...",
+    "empty": "No items match the active filter.",
+    "protectedReadOnly": "Protected (Read-Only)",
+    "readOnlyWarning": "Read-Only Warning",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "addGameMode": "Add to Game Mode",
+    "inGameMode": "In Game Mode",
+    "persistenceToggled": "Set '{{name}}' to {{state}} (saved in Atomic Snapshot).",
+    "processSuspended": "Suspended process {{name}} (PID {{pid}}).",
+    "processResumed": "Resumed process {{name}} (PID {{pid}}).",
+    "addedToGameMode": "Added {{name}} to the Game Mode auto-pause list.",
+    "risk": {
+      "protected": "Protected",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High Risk"
+    },
+    "visibility": {
+      "visible": "Visible Window",
+      "hiddenTray": "Hidden / Tray",
+      "windowless": "Windowless",
+      "sessionZero": "Session 0"
+    },
+    "sig": {
+      "microsoft": "Microsoft",
+      "verified": "Verified",
+      "unsigned": "Unsigned",
+      "unknown": "Unknown"
+    },
+    "procFilter": {
+      "all": "All",
+      "high": "High/Med Risk",
+      "hidden": "Hidden / Windowless",
+      "sessionZero": "Session 0",
+      "unsigned": "Unsigned",
+      "protected": "Protected"
+    },
+    "sortLabel": "Sort",
+    "netShort": "NET",
+    "sort": {
+      "default": "Default",
+      "cpu": "CPU",
+      "ram": "RAM",
+      "gpu": "GPU",
+      "network": "Network"
+    },
+    "persistFilter": {
+      "all": "All",
+      "high": "High/Med Risk",
+      "registry": "Registry & Startup",
+      "tasks": "Scheduled Tasks",
+      "services": "Non-MS Services",
+      "uwp": "UWP Background",
+      "wmi": "WMI (Read-Only)",
+      "protected": "Protected"
+    },
+    "kind": {
+      "hkcuRun": "HKCU Run",
+      "hklmRun": "HKLM Run",
+      "hklmRun32": "HKLM Run (WOW64)",
+      "hkcuRunOnce": "HKCU RunOnce",
+      "hklmRunOnce": "HKLM RunOnce",
+      "hklmRunOnce32": "HKLM RunOnce (32-bit)",
+      "hkcuPolicyRun": "HKCU Policy Run",
+      "hklmPolicyRun": "HKLM Policy Run",
+      "userFolder": "User Startup",
+      "commonFolder": "Common Startup",
+      "scheduledTask": "Scheduled Task",
+      "nonMsService": "Non-MS Service",
+      "uwpBackground": "UWP Background",
+      "wmiSubscription": "WMI Subscription"
+    }
   },
   "restore": {
     "title": "Restore Center",
@@ -179,7 +398,11 @@
     "restorePointOk": "System Restore Point created",
     "restorePointNo": "No Restore Point",
     "entriesCount": "changes",
-    "done": "Restored {{count}} change(s)."
+    "done": "Restored {{count}} change(s).",
+    "partialFailed": "{{count}} change(s) failed to restore and remain in the snapshot:",
+    "baselineBadge": "System Baseline",
+    "timelineHint": "Recorded sessions ordered from newest to oldest",
+    "tweakRevertHint": "Click an individual tweak ID below to revert it separately"
   },
   "settings": {
     "title": "Settings",
@@ -188,124 +411,724 @@
     "expertUnlockTitle": "Unlock Expert Mode?",
     "expertUnlockBody": "Expert tweaks may affect boot or network behavior on incompatible hardware. Proceed only if you understand the risks.",
     "runInBackground": "Keep running in System Tray when window closes",
-    "runInBackgroundDesc": "Destroys WebView2 window when hidden to keep background Rust footprint minimal."
+    "runInBackgroundDesc": "Destroys WebView2 window when hidden to keep background Rust footprint minimal.",
+    "sectionSafety": "Safety & Tweak Tiers",
+    "sectionSystem": "System & Background Behavior",
+    "sectionLanguage": "Display Language",
+    "langDesc": "Switch instantly between English and Tiếng Việt.",
+    "sectionAppearance": "Wallpaper & Backdrop Blur",
+    "wallpaperTitle": "Custom Background Image",
+    "wallpaperDesc": "Places a custom image on the bottom layer behind the frosted glass UI (PNG, JPG, WebP).",
+    "wallpaperChoose": "Choose image",
+    "wallpaperRemove": "Remove",
+    "wallpaperEmpty": "No image selected (using default black canvas)",
+    "wallpaperError": "Unable to decode or store this image. Try a smaller file.",
+    "blurLabel": "Overlay Blur Intensity",
+    "blurDesc": "Adjusts the blur layer directly above the background image.",
+    "dimLabel": "Contrast Dimming Veil",
+    "dimDesc": "Keeps text legible over bright wallpapers."
   },
   "tweak": {
     "cpu.gaming_plan": {
       "name": "EXBooster Gaming Power Plan",
-      "desc": "Creates and activates a gaming plan tailored to Desktop (Ultimate/High Perf) or Laptop (Balanced EPP=20)."
+      "desc": "Creates and activates a gaming plan tailored to Desktop (Ultimate/High Perf) or Laptop (Balanced EPP=20).",
+      "mechanism": "Duplicates a clean base power plan via PowerCfg (/duplicatescheme) named 'EXBooster Gaming' and activates it with /setactive. Desktops inherit Ultimate/High Performance; Laptops inherit Balanced with AC PERFEPP=20 for snappy clocks without overheating.",
+      "pros": [
+        "Reduces sudden CPU clock down-stepping that causes 1% Low FPS dips",
+        "Hardware-aware strategy automatically adapts to Desktop vs Laptop",
+        "Takes effect immediately without rebooting"
+      ],
+      "cons": [
+        "Slightly higher idle power draw on Desktops",
+        "CPU fan may ramp up slightly earlier under sudden burst loads"
+      ],
+      "impact": "100% compatible with Vanguard, FACEIT, EAC, and BattlEye. On Laptops running on battery (DC), original DC EPP values are left intact.",
+      "rollback": "Atomic Snapshot records the previously active Power Plan GUID and restores it immediately via PowerCfg /setactive."
     },
     "cpu.mmcss_games": {
       "name": "MMCSS Games Priority",
-      "desc": "Raises GPU/CPU priority and sets SystemResponsiveness=10 for Games in Multimedia Class Scheduler. Reboot required."
+      "desc": "Raises GPU/CPU priority and sets SystemResponsiveness=10 for Games in Multimedia Class Scheduler. Reboot required.",
+      "mechanism": "Configures Windows Multimedia Class Scheduler (MMCSS) Games profile: sets GPU Priority=8, Priority=6, Scheduling Category=High, SFIO Priority=High, and lowers SystemResponsiveness from 20 to 10 to reserve up to 90% scheduler share for real-time tasks.",
+      "pros": [
+        "Reduces frame-time spikes when background tasks compete for CPU/GPU scheduling",
+        "Improves frame pacing consistency in latency-sensitive FPS and esports games"
+      ],
+      "cons": [
+        "Low-priority background apps may respond slightly slower while gaming",
+        "Requires a Windows reboot for MMCSS to reload all profile parameters"
+      ],
+      "impact": "Does not affect Sleep, Audio, or Anti-Cheat services. Only tunes Windows multimedia thread scheduling weights.",
+      "rollback": "Atomic Snapshot records all 5 Registry values beforehand and restores or deletes newly created keys cleanly."
     },
     "cpu.power_throttling_off": {
       "name": "Disable Power Throttling",
-      "desc": "Prevents Windows from throttling background/game threads on Desktop. Reboot required."
+      "desc": "Prevents Windows from throttling background/game threads on Desktop. Reboot required.",
+      "mechanism": "Sets PowerThrottlingOff=1 under Control\\Power\\PowerThrottling to disable Windows QoS / EcoQoS automatic frequency throttling for system and game processes.",
+      "pros": [
+        "Prevents borderless or secondary game processes from being aggressively down-clocked",
+        "Delivers steadier frame-times on Desktop systems"
+      ],
+      "cons": [
+        "Increases power draw and heat when many background apps are active",
+        "Noticeably reduces battery life if manually enabled on Laptops"
+      ],
+      "impact": "Automatically excluded from Smart Boost on Laptops. Fully Anti-Cheat safe; requires a reboot to take full kernel effect.",
+      "rollback": "Atomic Snapshot stores the prior PowerThrottlingOff value (or deletes the key if absent) to restore baseline."
     },
     "cpu.core_parking_off": {
       "name": "Disable CPU Core Parking (AC)",
-      "desc": "Keeps 100% CPU cores unparked on AC power. Risk: higher idle power draw."
+      "desc": "Keeps 100% CPU cores unparked on AC power. Risk: higher idle power draw.",
+      "mechanism": "Sets the hidden PowerCfg attribute CPMINCORES (0cc5b647-c1df-4637-891a-dec35c318583) under SUB_PROCESSOR to 100% on AC power for the active scheme, leaving DC battery settings untouched.",
+      "pros": [
+        "Eliminates micro-stutters caused by waking parked CPU cores during sudden game loads",
+        "Improves responsiveness on traditional symmetric multi-core CPUs"
+      ],
+      "cons": [
+        "Higher idle power consumption and CPU package temperatures",
+        "Can disrupt scheduler efficiency on Intel Hybrid (P/E-core) or AMD Multi-CCD X3D CPUs"
+      ],
+      "impact": "Blocked by Hardware Guard on Intel Hybrid CPUs. Recommended only for Desktop users who monitor thermals; Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot records the original AC/DC CPMINCORES indices and restores them instantly via PowerCfg."
     },
     "cpu.idle_thresholds": {
       "name": "Tune Idle Demote / Promote",
-      "desc": "Sets CPU idle thresholds to 100% on AC power for steadier clocks on Desktops."
+      "desc": "Sets CPU idle thresholds to 100% on AC power for steadier clocks on Desktops.",
+      "mechanism": "Sets hidden SUB_PROCESSOR attributes IDLEDEMOTE and IDLEPROMOTE to 100% on AC power, preventing cores from constantly dropping into deep C-States during fluctuating gaming loads.",
+      "pros": [
+        "Reduces DPC latency jitter and micro-stutters under variable CPU loads",
+        "Keeps boost frequencies steadier during competitive play"
+      ],
+      "cons": [
+        "Significantly higher idle CPU power draw and package heat",
+        "May slightly limit peak single-core thermal boost if cooling is constrained"
+      ],
+      "impact": "Blocked on Laptops by Hardware Guard to protect battery and thermals. Anti-Cheat safe; applies immediately without reboot.",
+      "rollback": "Atomic Snapshot captures original AC/DC values for both IDLEDEMOTE and IDLEPROMOTE and reverts them via PowerCfg."
+    },
+    "cpu.pcie_aspm_off": {
+      "name": "Disable PCIe Link State Power Management (ASPM)",
+      "desc": "Turns off PCIe link power saving for GPU and NVMe devices on Desktops to prevent bus wake latency.",
+      "mechanism": "Sets PowerCfg SUB_PCIEXPRESS / ASPM (ee12f906-d277-404b-b6da-e5fa1a576df5) to 0 (Off) on Desktops, preventing GPU and NVMe PCIe lanes from dropping into L0s/L1 low-power link states.",
+      "pros": [
+        "Eliminates micro-stutters caused by PCIe bus wake-up latency on GPUs and NVMe drives",
+        "Takes effect immediately without rebooting"
+      ],
+      "cons": [
+        "Adds a few watts of idle power draw on Desktop systems"
+      ],
+      "impact": "Blocked on Laptops by Hardware Guard to protect battery and thermals. 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot saves original AC/DC ASPM indices and restores them via PowerCfg."
+    },
+    "cpu.hetero_policy_perf": {
+      "name": "Intel Hybrid: Prefer P-Cores for Active Workloads",
+      "desc": "Tunes hidden Windows Heterogeneous Scheduling policies so Intel Hybrid CPUs favor P-cores for gaming and short bursts.",
+      "mechanism": "Sets hidden SUB_PROCESSOR attributes SCHEDPOLICY (93b8b6dc-0698-4d1c-9ee4-0644e900c85d) and SHORTSCHEDPOLICY (bae08b81-2d5e-4688-ad6a-132433566544) to 4 (Prefer performant processors) on AC power for Intel Hybrid CPUs.",
+      "pros": [
+        "Prevents active game threads from being mis-scheduled onto E-cores, boosting 1% Low FPS",
+        "Works cleanly alongside Intel Thread Director without disabling Core Parking"
+      ],
+      "cons": [
+        "Slightly higher plugged-in power usage since P-cores handle more burst tasks"
+      ],
+      "impact": "Enabled only on Intel Hybrid CPUs (12th/13th/14th Gen & Core Ultra); preserves Laptop DC battery settings. 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot saves original AC/DC values for both Heterogeneous Scheduling attributes and restores them via PowerCfg."
+    },
+    "cpu.win32_priority_separation": {
+      "name": "Tune Win32PrioritySeparation (0x26)",
+      "desc": "Configures Windows CPU scheduler quanta to Short + Variable + High Foreground Boost (0x26) for responsive game focus.",
+      "mechanism": "Writes DWORD 0x26 (38) to HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl\\Win32PrioritySeparation—an official Windows kernel scheduler bitmask for short, variable foreground-boosted quanta.",
+      "pros": [
+        "Sharpens foreground game responsiveness and input-to-frame turnaround",
+        "Applies immediately with no reboot required"
+      ],
+      "cons": [
+        "CPU-heavy background tasks (rendering, compiling, x264 streaming) may run slower while a game is focused"
+      ],
+      "impact": "Expert tier: 100% Anti-Cheat safe and trivial to A/B test or revert immediately.",
+      "rollback": "Atomic Snapshot records the original Win32PrioritySeparation DWORD (Windows default 0x02) and restores it instantly."
+    },
+    "ram.ntfs_last_access_off": {
+      "name": "Disable NTFS Last Access Timestamps",
+      "desc": "Sets NtfsDisableLastAccessUpdate=0x80000001 to stop redundant metadata writes on SSD/NVMe drives.",
+      "mechanism": "Writes 0x80000001 (System Managed, Disabled) to HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisableLastAccessUpdate so NTFS stops updating Last Accessed timestamps on every file read.",
+      "pros": [
+        "Cuts random metadata write overhead when games stream thousands of asset files",
+        "Reduces SSD/NVMe write amplification to preserve drive endurance"
+      ],
+      "cons": [
+        "File 'Date Accessed' timestamps stop updating (rarely needed outside specialized enterprise backup tools)"
+      ],
+      "impact": "Guarded to SSD/NVMe systems only. 100% safe for Windows, apps, and Anti-Cheat.",
+      "rollback": "Atomic Snapshot restores the exact prior NtfsDisableLastAccessUpdate DWORD."
+    },
+    "ram.nvme_idle_off": {
+      "name": "Disable NVMe Idle Power Timeout (AC)",
+      "desc": "Sets NVMe idle power timeout to 0 on Desktop AC power to eliminate asset-streaming wake hitches.",
+      "mechanism": "Sets hidden SUB_DISK attributes NVME_IDLE_PRIMARY (d639518a-e56d-4345-8af2-b9f32fb26109) and NVME_IDLE_SECONDARY (d3d55efd-c1ff-424e-9dc3-441be7833010) to 0 ms on AC in the active power plan.",
+      "pros": [
+        "Eliminates micro-stutters from NVMe controller low-power wake latency during open-world streaming",
+        "Applies immediately with no reboot required"
+      ],
+      "cons": [
+        "Idle NVMe SSD temperatures may rise by 1–3 °C"
+      ],
+      "impact": "Blocked on Laptops (battery/thermals) and systems without NVMe drives. 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot saves original AC/DC values for both NVMe idle attributes and restores them via PowerCfg."
+    },
+    "ram.ntfs_8dot3_off": {
+      "name": "Disable NTFS 8.3 Short Names (Legacy DOS)",
+      "desc": "Sets NtfsDisable8dot3NameCreation=1 to speed up directory indexing and file creation on SSD/NVMe drives.",
+      "mechanism": "Writes DWORD 1 to HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisable8dot3NameCreation to skip generating legacy MS-DOS 8.3 aliases for newly created NTFS files.",
+      "pros": [
+        "Accelerates patching, extracting, and scanning folders with tens of thousands of small mod/shader files",
+        "Reduces NTFS Master File Table (MFT) overhead on SSD/NVMe"
+      ],
+      "cons": [
+        "Extremely old 16-bit software (pre-Windows XP) may expect 8.3 aliases",
+        "Requires a Windows reboot to take effect for new files"
+      ],
+      "impact": "Never modifies existing filenames or modern 32/64-bit apps; 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot records the prior NtfsDisable8dot3NameCreation DWORD and restores it cleanly."
+    },
+    "debloat.wer_off": {
+      "name": "Disable Windows Error Reporting (WER)",
+      "desc": "Disables WerSvc and WER policy so Windows stops writing large crash dumps and uploading telemetry on app crashes.",
+      "mechanism": "Sets Policy Windows Error Reporting\\Disabled=1 and sets HKLM\\SYSTEM\\CurrentControlSet\\Services\\WerSvc\\Start=4 (Disabled).",
+      "pros": [
+        "Stops Windows from stalling disk/CPU for seconds writing huge memory dumps when a background app crashes",
+        "Reduces background service noise and WER dump clutter"
+      ],
+      "cons": [
+        "Disables automatic crash reporting to Microsoft and default WER local dumps",
+        "Requires a Windows reboot to stop the running service"
+      ],
+      "impact": "Expert tier: does not touch Windows Defender, Audio, Network, or Anti-Cheat.",
+      "rollback": "Atomic Snapshot stores both the Disabled policy and original WerSvc Start DWORD for full rollback."
+    },
+    "net.flow_control_off": {
+      "name": "Disable NIC Flow Control & Packet Coalescing",
+      "desc": "Disables *FlowControl and *PacketCoalescing on active physical NICs to eliminate pause frames and packet batching.",
+      "mechanism": "Calls Set-NetAdapterAdvancedProperty to set *FlowControl=0 and *PacketCoalescing=0 on active physical adapters that expose those keywords.",
+      "pros": [
+        "Prevents NIC pause-frame stalls and receive packet coalescing delays that add ping jitter",
+        "Delivers tighter packet timing on clean gigabit Ethernet links"
+      ],
+      "cons": [
+        "Triggers a brief 1–2 second link drop when applied",
+        "On heavily congested LAN switches, disabling flow control can slightly raise TCP retransmissions"
+      ],
+      "impact": "Expert tier: do not apply mid-match. Unsupported adapter keywords are skipped automatically; Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot records the original *FlowControl and *PacketCoalescing values per adapter."
+    },
+    "net.nic_offloads": {
+      "name": "Disable NIC LSO & Power-Management Offloads",
+      "desc": "Disables Large Send Offload (IPv4/IPv6) and ARP/NS power-saving offloads on physical NICs to prevent packet burst jitter.",
+      "mechanism": "Sets *LsoV2IPv4, *LsoV2IPv6, *PMARPOffload, and *PMNSOffload to 0 via Set-NetAdapterAdvancedProperty on active adapters exposing those keywords.",
+      "pros": [
+        "Eliminates NIC LSO segmentation stalls and low-power offload micro-drops during FPS matches",
+        "Skips unsupported properties cleanly without affecting unrelated adapters"
+      ],
+      "cons": [
+        "Briefly drops network connectivity for 1-3 seconds when applied",
+        "Slightly increases host CPU usage during heavy file downloads"
+      ],
+      "impact": "Expert tier: avoid toggling mid-match. Zero impact on Riot Vanguard or Anti-Cheat.",
+      "rollback": "Atomic Snapshot stores every original NIC offload property per adapter for exact rollback."
+    },
+    "ram.disable_paging_executive": {
+      "name": "Keep Kernel & Drivers in RAM (DisablePagingExecutive)",
+      "desc": "Sets DisablePagingExecutive=1 on 32 GB+ systems so kernel and driver code stay resident in physical RAM.",
+      "mechanism": "Writes DWORD 1 to HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\DisablePagingExecutive, stopping Windows from paging out kernel-mode drivers to disk.",
+      "pros": [
+        "Avoids disk page-fault latency inside driver/kernel paths during gameplay",
+        "Puts abundant RAM (>= 32 GB) to practical use"
+      ],
+      "cons": [
+        "Increases resident kernel memory usage by a few hundred megabytes",
+        "Requires a Windows reboot to take effect"
+      ],
+      "impact": "Blocked by Hardware Guard on systems under 32 GB RAM. 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot restores the prior DisablePagingExecutive value (default 0)."
+    },
+    "gpu.nv_low_latency_on": {
+      "name": "NVIDIA: Low Latency Mode (On / Queue=1)",
+      "desc": "Sets Max Pre-Rendered Frames (PRERENDERLIMIT=1) via NVAPI DRS to cut render queue latency without starving FPS.",
+      "mechanism": "Calls official NVAPI DRS (nvapi64.dll) to set PRERENDERLIMIT (0x007BA09E) in the Base Profile to 1, matching NVIDIA Control Panel's Low Latency Mode = On.",
+      "pros": [
+        "Cuts 1–2 frames of render-queue input latency in titles without built-in NVIDIA Reflex",
+        "Preserves steadier frame rates than Ultra mode in CPU-limited games"
+      ],
+      "cons": [
+        "Titles using native NVIDIA Reflex automatically override this setting (no conflict)"
+      ],
+      "impact": "NVIDIA GPUs only. Uses official User-Mode NVAPI DRS and is 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot restores the previous PRERENDERLIMIT override or resets it to the driver's predefined value."
+    },
+    "gpu.windowed_opt_on": {
+      "name": "Optimize Fullscreen & Borderless Presentation",
+      "desc": "Standardizes DXGI flip-model flags in GameConfigStore for lower borderless latency and faster Alt-Tab.",
+      "mechanism": "Sets GameDVR_FSEBehaviorMode=2, GameDVR_HonorUserFSEBehaviorMode=1, and GameDVR_DXGIHonorFSEWindowsCompatible=1 under HKCU\\System\\GameConfigStore.",
+      "pros": [
+        "Improves borderless windowed presentation latency and frame pacing",
+        "Makes Alt-Tab switching faster with fewer black-screen flickers"
+      ],
+      "cons": [
+        "A few very old DirectX 9 titles may prefer per-exe Fullscreen Optimizations disabled"
+      ],
+      "impact": "Never touches game folders or disables Xbox Game Bar; 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot records all 3 GameConfigStore Registry values and restores them cleanly."
+    },
+    "gpu.dwm_transparency_off": {
+      "name": "Disable Windows DWM Transparency",
+      "desc": "Turns off Windows shell EnableTransparency to reduce background DWM composition load on GPU.",
+      "mechanism": "Sets EnableTransparency=0 under HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize to disable Windows shell Acrylic/Mica blur passes.",
+      "pros": [
+        "Reduces background GPU usage by dwm.exe, especially helpful on iGPUs and laptops",
+        "Applies immediately with no reboot required"
+      ],
+      "cons": [
+        "Windows Taskbar and Start Menu switch from frosted translucent to solid backgrounds"
+      ],
+      "impact": "Visual shell setting only; zero impact on games or Anti-Cheat.",
+      "rollback": "Atomic Snapshot restores EnableTransparency to its original value (1) immediately."
+    },
+    "debloat.telemetry_tasks_off": {
+      "name": "Disable Windows Telemetry & CEIP Tasks",
+      "desc": "Disables scheduled background diagnostic tasks (Compatibility Appraiser, Consolidator, UsbCeip, DiskDiagnostic).",
+      "mechanism": "Uses official Windows Task Scheduler cmdlets (Disable-ScheduledTask) to disable up to 4 audited Telemetry/CEIP tasks present on the system, recording each task's prior state in Atomic Snapshot.",
+      "pros": [
+        "Prevents CompatTelRunner.exe from unexpectedly spiking CPU and disk usage to 100% mid-match",
+        "Applies immediately without rebooting"
+      ],
+      "cons": [
+        "Stops automated hardware compatibility and CEIP telemetry reports to Microsoft"
+      ],
+      "impact": "Does not impact Windows Update, Windows Defender, or Anti-Cheat. Only touches tasks actually installed on the PC.",
+      "rollback": "Atomic Snapshot records each Scheduled Task's original enabled state and restores it via Enable-ScheduledTask."
+    },
+    "debloat.uwp_bg_apps_off": {
+      "name": "Block UWP Store Background Apps",
+      "desc": "Stops Microsoft Store (UWP) apps from waking up in the background and consuming RAM/CPU during gaming.",
+      "mechanism": "Sets GlobalUserDisabled=1 in BackgroundAccessApplications and Policy LetAppsRunInBackground=2 (Force Deny) under AppPrivacy for UWP Store packages.",
+      "pros": [
+        "Stops Store bloat apps (News, Weather, Photos, Mail, etc.) from spawning background tasks and CPU wake-locks",
+        "Leaves Win32 apps (Discord, Steam, browsers) and hardware drivers completely untouched"
+      ],
+      "cons": [
+        "Background live notifications from Microsoft Store UWP apps pause while those apps are closed"
+      ],
+      "impact": "100% safe for Anti-Cheat, Windows Security, Audio, and all Win32 desktop software.",
+      "rollback": "Atomic Snapshot records both Registry keys and restores UWP background permissions cleanly."
+    },
+    "input.accessibility_hotkeys_off": {
+      "name": "Disable Sticky / Filter / Toggle Keys Popups",
+      "desc": "Disables 5x Shift and 8s Shift accessibility hotkeys so frantic FPS inputs never minimize your game.",
+      "mechanism": "Updates Flags values under HKCU\\Control Panel\\Accessibility\\StickyKeys ('506'), Keyboard Response ('122'), and ToggleKeys ('58') to turn off hotkey activation dialogs.",
+      "pros": [
+        "Prevents accidental Sticky Keys popups from alt-tabbing you out of competitive FPS matches",
+        "Applies cleanly to the current user profile"
+      ],
+      "cons": [
+        "Users relying on Windows keyboard accessibility shortcuts will need to re-enable them manually"
+      ],
+      "impact": "Does not alter normal keyboard input or Anti-Cheat.",
+      "rollback": "Atomic Snapshot restores all 3 original Accessibility Flags strings."
+    },
+    "input.global_timer_res": {
+      "name": "Enable Global Timer Resolution Requests (Win 11)",
+      "desc": "Sets GlobalTimerResolutionRequests=1 so 0.5ms Timer Resolution propagates system-wide on Windows 11 22H2+.",
+      "mechanism": "Writes DWORD 1 to HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\\GlobalTimerResolutionRequests—Microsoft's documented Windows 11 22H2+ kernel flag.",
+      "pros": [
+        "Restores full system-wide effect of EXBooster Game Mode's 0.5ms Timer Resolution on Windows 11",
+        "Improves sleep/frame-pacing precision in games sensitive to system timer granularity"
+      ],
+      "cons": [
+        "Slightly increases idle CPU power draw while high-resolution timer requests are active",
+        "Requires a Windows reboot for the kernel to load the flag"
+      ],
+      "impact": "Expert tier: official Microsoft Registry setting, 100% safe with Vanguard, FACEIT, EAC, and BattlEye.",
+      "rollback": "Atomic Snapshot deletes or restores GlobalTimerResolutionRequests to its baseline value."
+    },
+    "net.delivery_opt_off": {
+      "name": "Disable Windows Update P2P (Delivery Optimization)",
+      "desc": "Sets DODownloadMode=0 so Windows Update downloads only via HTTP without uploading P2P chunks during matches.",
+      "mechanism": "Sets Policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization\\DODownloadMode=0 (HTTP only, disabling LAN and Internet P2P uploads).",
+      "pros": [
+        "Eliminates sudden 100–300ms ping spikes caused by Windows uploading update chunks in the background",
+        "Windows Update continues receiving security patches normally from Microsoft servers"
+      ],
+      "cons": [
+        "Disables local LAN peer caching of Windows updates across multiple PCs on the same network"
+      ],
+      "impact": "100% safe for Windows Update, Store, and Anti-Cheat; takes effect immediately.",
+      "rollback": "Atomic Snapshot restores the prior DODownloadMode value or removes the policy key."
+    },
+    "net.rss_enabled": {
+      "name": "Enable Receive Side Scaling (RSS)",
+      "desc": "Ensures *RSS=1 on active physical NICs so packet processing distributes across CPU cores instead of bottlenecking Core 0.",
+      "mechanism": "Calls Set-NetAdapterAdvancedProperty to set *RSS=1 on active physical network adapters that support multi-queue receive scaling.",
+      "pros": [
+        "Prevents Core 0 network-interrupt saturation during gaming alongside voice chat or downloads",
+        "Reduces packet jitter and network DPC latency on multi-core CPUs"
+      ],
+      "cons": [
+        "Triggers a brief 1–2 second network drop while the NIC driver re-initializes"
+      ],
+      "impact": "Avoid applying mid-match due to the 1–2 second link reset. 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot records each adapter's original *RSS value and restores it cleanly."
     },
     "ram.trim_enabled": {
       "name": "Enable Automatic SSD TRIM",
-      "desc": "Ensures DisableDeleteNotification=0 so Windows issues TRIM commands to SSD/NVMe drives."
+      "desc": "Ensures DisableDeleteNotification=0 so Windows issues TRIM commands to SSD/NVMe drives.",
+      "mechanism": "Sets DisableDeleteNotification=0 under HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem so NTFS continuously sends TRIM notifications to SSD/NVMe controllers when blocks are freed.",
+      "pros": [
+        "Maintains sustained SSD write speeds and prevents map/shader streaming hitches",
+        "Extends NAND flash lifespan by minimizing write amplification"
+      ],
+      "cons": [
+        "Deleted files on SSDs are harder to recover with data-recovery utilities",
+        "No effect on mechanical HDDs (guarded automatically)"
+      ],
+      "impact": "Completely safe for all SSD/NVMe drives and Anti-Cheat software. Blocked if no SSD/NVMe is detected.",
+      "rollback": "Atomic Snapshot records the previous DisableDeleteNotification DWORD and restores it exactly."
     },
     "ram.memory_compression_off": {
       "name": "Disable Memory Compression",
-      "desc": "Reduces CPU compression overhead on 32 GB+ systems. Risk: higher physical RAM usage."
+      "desc": "Reduces CPU compression overhead on 32 GB+ systems. Risk: higher physical RAM usage.",
+      "mechanism": "Invokes Windows MMAgent (Disable-MMAgent -MemoryCompression) to stop the kernel from spending CPU cycles compressing cold memory pages in the MemCompression store.",
+      "pros": [
+        "Eliminates CPU spikes and decompression latency when games touch cold RAM pages",
+        "Beneficial on workstations and gaming rigs with 32 GB+ physical memory"
+      ],
+      "cons": [
+        "Increases physical RAM footprint and hits pagefile sooner under heavy multitasking",
+        "Requires a Windows reboot to fully take effect"
+      ],
+      "impact": "Blocked by Hardware Guard on systems under 32 GB RAM. Anti-Cheat safe; keep Windows Pagefile enabled.",
+      "rollback": "Atomic Snapshot records the prior MMAgent state and runs Enable-MMAgent -MemoryCompression on revert."
     },
     "ram.sysmain_manual": {
       "name": "Set SysMain to Manual",
-      "desc": "Reduces background disk I/O on SSDs by setting SysMain Start=3. Reboot required."
+      "desc": "Reduces background disk I/O on SSDs by setting SysMain Start=3. Reboot required.",
+      "mechanism": "Changes the SysMain (formerly Superfetch) service Start DWORD from Automatic (2) to Manual (3) under HKLM\\SYSTEM\\CurrentControlSet\\Services\\SysMain to curb background preloading on fast NVMe/SSD drives.",
+      "pros": [
+        "Reduces random background disk reads/writes during gameplay",
+        "Frees RAM otherwise consumed by aggressive speculative preloading"
+      ],
+      "cons": [
+        "Cold-starting large productivity apps may take a fraction of a second longer",
+        "Hurts load times on mechanical HDDs (blocked automatically by Hardware Guard)"
+      ],
+      "impact": "Automatically guarded on systems with a mechanical HDD. Does not touch Windows Security, Audio, or Anti-Cheat; reboot required.",
+      "rollback": "Atomic Snapshot saves the original SysMain Start DWORD and restores it cleanly."
     },
     "gpu.game_mode_on": {
       "name": "Enable Windows Game Mode",
-      "desc": "Activates built-in Windows Game Mode to prioritize game frame scheduling."
+      "desc": "Activates built-in Windows Game Mode to prioritize game frame scheduling.",
+      "mechanism": "Sets AutoGameModeEnabled=1 and AllowAutoGameMode=1 under HKCU\\Software\\Microsoft\\GameBar to activate native Windows 10/11 Game Mode resource scheduling.",
+      "pros": [
+        "Suppresses background Windows Update driver installs and notifications during gameplay",
+        "Improves 1% Low FPS stability and cooperates with AMD X3D / Intel Hybrid schedulers"
+      ],
+      "cons": [
+        "Misconfigured background capture or streaming tools may receive slightly lower priority"
+      ],
+      "impact": "Native Microsoft gaming feature, 100% Anti-Cheat safe, and essential on AMD Ryzen 7000/9000 X3D processors.",
+      "rollback": "Atomic Snapshot stores both AutoGameModeEnabled and AllowAutoGameMode Registry values for exact restoration."
     },
     "gpu.hags_on": {
       "name": "Enable Hardware GPU Scheduling (HAGS)",
-      "desc": "Offloads frame scheduling to the GPU on supported Windows 10/11 drivers. Reboot required."
+      "desc": "Offloads frame scheduling to the GPU on supported Windows 10/11 drivers. Reboot required.",
+      "mechanism": "Sets HwSchMode=2 under HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers so WDDM 2.7+ GPUs manage their own VRAM and command queue scheduling directly.",
+      "pros": [
+        "Reduces render pipeline latency and frees CPU scheduling overhead",
+        "Required prerequisite for NVIDIA DLSS 3/4 Frame Generation on RTX 40/50 GPUs"
+      ],
+      "cons": [
+        "Can cause frame drops in OBS/streaming tools or older titles when GPU utilization hits 99%",
+        "Requires a Windows reboot to activate"
+      ],
+      "impact": "Requires a discrete NVIDIA or AMD GPU with WDDM 2.7+ drivers. Excluded from Smart Boost by default so streamers can opt in consciously; Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot preserves the previous HwSchMode DWORD and restores it (reboot to apply)."
     },
     "gpu.nv_max_performance": {
       "name": "NVIDIA: Prefer Maximum Performance",
-      "desc": "Sets Base Profile Power Management Mode via NVAPI DRS. Smart Boost on Desktop only."
+      "desc": "Sets Base Profile Power Management Mode via NVAPI DRS. Smart Boost on Desktop only.",
+      "mechanism": "Calls official NVAPI DRS (nvapi64.dll) to set PREFERRED_PSTATE (0x1057EB71) in the Base Profile to PREFER_MAX (0x1), matching NVIDIA Control Panel's Power management mode.",
+      "pros": [
+        "Stops NVIDIA GPUs from down-clocking to low P-states in light esports titles (CS2, Valorant, LoL)",
+        "Prevents micro-stutters from sudden GPU boost clock transitions"
+      ],
+      "cons": [
+        "Higher GPU idle clocks, wattage, temperatures, and fan RPM",
+        "Rapidly drains Laptop batteries (automatically skipped by Smart Boost on Laptops)"
+      ],
+      "impact": "NVIDIA GPUs only. Uses official User-Mode NVAPI DRS and never touches game directories; 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot restores the prior NVDRS setting or deletes the override back to the driver's predefined default."
     },
     "gpu.nv_shader_cache": {
       "name": "NVIDIA: Unlimited Shader Cache",
-      "desc": "Sets Shader Disk Cache Max Size to Unlimited via NVAPI DRS to reduce shader stutter."
+      "desc": "Sets Shader Disk Cache Max Size to Unlimited via NVAPI DRS to reduce shader stutter.",
+      "mechanism": "Uses NVAPI DRS to set PS_SHADERDISKCACHE_MAX_SIZE (0x00AC8497) in the Base Profile to 0xFFFFFFFF (Unlimited) so compiled shaders persist across many installed titles.",
+      "pros": [
+        "Reduces shader compilation stutters when rotating across multiple modern games",
+        "Prevents the driver from evicting older game shader caches prematurely"
+      ],
+      "cons": [
+        "Uses a few extra gigabytes on your system drive (can be cleared anytime in Safe Cleaner)"
+      ],
+      "impact": "NVIDIA GPUs only. Never touches game installation folders and is 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot restores the exact prior Shader Disk Cache limit via NVAPI DRS."
     },
     "gpu.amd_chill_off": {
       "name": "AMD: Disable Radeon Chill",
-      "desc": "Disables adaptive FPS capping via ADLX on Desktop AMD GPUs."
+      "desc": "Disables adaptive FPS capping via ADLX on Desktop AMD GPUs.",
+      "mechanism": "Calls official AMD ADLX (amdadlx64.dll) via IADLX3DChill::SetEnabled(false) to turn off dynamic frame-rate throttling during low mouse movement.",
+      "pros": [
+        "Keeps frame rates and input latency consistent while holding angles without mouse movement",
+        "Applies immediately with no reboot required"
+      ],
+      "cons": [
+        "Higher GPU power draw and heat in static scenes"
+      ],
+      "impact": "Available only on AMD GPUs with ADLX support; Smart Boost auto-enables on Desktops only. 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot saves the prior Radeon Chill boolean and calls IADLX3DChill::SetEnabled with the original state."
     },
     "gpu.mpo_off": {
       "name": "Disable Multi-Plane Overlay (MPO)",
-      "desc": "Workaround for windowed/borderless flickering on some drivers. Risk: may slightly raise display latency."
+      "desc": "Workaround for windowed/borderless flickering on some drivers. Risk: may slightly raise display latency.",
+      "mechanism": "Sets OverlayTestMode=5 under HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm to disable Desktop Window Manager hardware Multi-Plane Overlay planes.",
+      "pros": [
+        "Fixes black-screen flickering, secondary-monitor video stutter, and borderless tearing bugs on affected drivers",
+        "Official workaround published by NVIDIA and AMD for MPO driver conflicts"
+      ],
+      "cons": [
+        "Can slightly increase display latency and reduce windowed flip-model efficiency in some DX12 titles",
+        "Requires a Windows reboot for DWM to reload"
+      ],
+      "impact": "Use only if experiencing borderless/multi-monitor flicker or stutter. Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot deletes or restores the original OverlayTestMode Registry value."
     },
     "gpu.msi_mode": {
       "name": "Enable MSI Mode for GPU",
-      "desc": "Switches GPU PCIe interrupts to Message Signaled Interrupts. Risk: incompatible hardware may fail to boot."
+      "desc": "Switches GPU PCIe interrupts to Message Signaled Interrupts. Risk: incompatible hardware may fail to boot.",
+      "mechanism": "Enumerates PCI Display devices under Enum\\PCI and sets MSISupported=1 inside MessageSignaledInterruptProperties, switching from legacy shared line-based IRQs to dedicated PCIe MSI messages.",
+      "pros": [
+        "Eliminates shared IRQ contention and lowers GPU DPC interrupt latency",
+        "Improves frame-pacing on older GPUs that did not enable MSI by default"
+      ],
+      "cons": [
+        "Modern GPUs (RTX 20/30/40/50, RX 6000/7000) typically have MSI enabled already",
+        "Very old PCIe/BIOS platforms lacking MSI support can BSOD on boot"
+      ],
+      "impact": "Modifies PCI Display Enum keys and requires a reboot. Anti-Cheat safe; verify hardware support on legacy boards.",
+      "rollback": "Atomic Snapshot records every modified Display device's original MSISupported value and restores each one."
     },
     "debloat.telemetry_min": {
       "name": "Minimal Windows Telemetry",
-      "desc": "Sets AllowTelemetry=1 policy to reduce background diagnostic telemetry."
+      "desc": "Sets AllowTelemetry=1 policy to reduce background diagnostic telemetry.",
+      "mechanism": "Sets official Group Policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\\AllowTelemetry=1 (Basic/Required level) to minimize background diagnostic uploads.",
+      "pros": [
+        "Cuts down periodic background diagnostic CPU and network activity",
+        "Improves privacy while keeping Windows Update and Microsoft Store intact"
+      ],
+      "cons": [
+        "Limits optional diagnostic feedback and certain Windows Insider preview channels"
+      ],
+      "impact": "Completely safe for Windows Defender, Windows Update, Xbox/Store, and all Anti-Cheat systems.",
+      "rollback": "Atomic Snapshot restores the prior AllowTelemetry value or deletes the policy key if previously unset."
     },
     "debloat.consumer_off": {
       "name": "Disable Widgets & Suggestions",
-      "desc": "Disables News/Interests, Consumer Features, and Start/Lock suggestions."
+      "desc": "Disables News/Interests, Consumer Features, and Start/Lock suggestions.",
+      "mechanism": "Applies Microsoft Group Policies AllowNewsAndInterests=0, DisableWindowsConsumerFeatures=1, and clears ContentDeliveryManager Start/Lock suggestion flags.",
+      "pros": [
+        "Stops background Widgets WebView2 processes from consuming RAM and network bandwidth",
+        "Prevents Windows from silently installing promotional store apps"
+      ],
+      "cons": [
+        "Hides the Taskbar weather/news Widgets feed",
+        "Disables Windows tips and suggested app tiles in Start"
+      ],
+      "impact": "Does not affect Microsoft Store, Windows Update, or Anti-Cheat. 100% safe on Desktops and Laptops.",
+      "rollback": "Atomic Snapshot records all 5 affected Registry values and restores them cleanly."
     },
     "debloat.gamebar_dvr_off": {
       "name": "Disable Xbox Game Bar & DVR",
-      "desc": "Disables background Game DVR capture (also turns off Xbox Game Bar overlay)."
+      "desc": "Disables background Game DVR capture (also turns off Xbox Game Bar overlay).",
+      "mechanism": "Sets GameDVR_Enabled=0 in HKCU\\System\\GameConfigStore and Policy AllowGameDVR=0 in HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR to disable background clip recording.",
+      "pros": [
+        "Frees GPU video encoder (NVENC/AMF) and cuts background RAM/CPU capture overhead",
+        "Prevents unexpected frame drops caused by rolling 30-second background recording"
+      ],
+      "cons": [
+        "Disables the Xbox Game Bar (Win+G) overlay and built-in clip shortcuts",
+        "On AMD Multi-CCD X3D CPUs (7950X3D/9950X3D), disabling Game Bar can interfere with AMD V-Cache CCD parking"
+      ],
+      "impact": "Opt-in only (not in Smart Boost) to protect Xbox Party users and AMD Multi-CCD X3D game detection. Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot restores both GameDVR_Enabled and AllowGameDVR to their original values."
     },
     "debloat.services_deep": {
       "name": "Deep Debloat Non-Essential Services",
-      "desc": "Disables Fax, MapsBroker, RetailDemo, RemoteRegistry, DiagTrack, dmwappushservice, WMPNetworkSvc. Protects Audio, Wi-Fi, Bluetooth, and Anti-Cheat."
+      "desc": "Disables Fax, MapsBroker, RetailDemo, RemoteRegistry, DiagTrack, dmwappushservice, WMPNetworkSvc. Protects Audio, Wi-Fi, Bluetooth, and Anti-Cheat.",
+      "mechanism": "Sets Start=4 (Disabled) only for existing services in the audited non-essential list (Fax, MapsBroker, RetailDemo, RemoteRegistry, DiagTrack, dmwappushservice, WMPNetworkSvc), enforced against the hard-coded PROTECTED_SERVICES allowlist.",
+      "pros": [
+        "Reduces always-on background service footprint from boot",
+        "Cuts idle CPU/I/O noise while preserving Audio, Wi-Fi, Bluetooth, Printer, and Defender"
+      ],
+      "cons": [
+        "Windows Fax, offline Windows Maps, and Windows Media Player network sharing will stop working",
+        "Requires a Windows reboot to stop already-running services"
+      ],
+      "impact": "Never touches Windows Defender, Audio, Bluetooth, Wi-Fi, Printer, or any Anti-Cheat service.",
+      "rollback": "Atomic Snapshot saves the original Start DWORD for each modified service and restores them individually."
     },
     "input.mouse_accel_off": {
       "name": "Disable Mouse Acceleration (1:1)",
-      "desc": "Turns off Enhance Pointer Precision for linear 1:1 mouse movement. Sign-out or reboot required."
+      "desc": "Turns off Enhance Pointer Precision for linear 1:1 mouse movement. Sign-out or reboot required.",
+      "mechanism": "Sets MouseSpeed='0', MouseThreshold1='0', and MouseThreshold2='0' in HKCU\\Control Panel\\Mouse to disable Windows software pointer acceleration curves.",
+      "pros": [
+        "Produces strictly linear 1:1 cursor tracking for consistent muscle memory in FPS titles",
+        "Matches pointer feel across desktop and games that do not use Raw Input"
+      ],
+      "cons": [
+        "Desktop pointer movement may feel different for the first few hours if you previously used acceleration",
+        "Requires sign-out or reboot for Windows to reload pointer parameters"
+      ],
+      "impact": "Affects only the current user's pointer acceleration curve. Zero impact on mouse drivers or Anti-Cheat.",
+      "rollback": "Atomic Snapshot restores original MouseSpeed, MouseThreshold1, and MouseThreshold2 strings."
     },
     "input.usb_suspend_off": {
       "name": "Disable USB Selective Suspend",
-      "desc": "Prevents Windows from powering down USB peripherals while on AC power."
+      "desc": "Prevents Windows from powering down USB peripherals while on AC power.",
+      "mechanism": "Sets PowerCfg USBSELECTIVESUSPEND (48e6b7a6-50f5-4782-a5d4-53bb8f07e226) under SUB_USB to 0 (Disabled) on AC (and DC on Desktops; Laptops preserve original DC setting).",
+      "pros": [
+        "Eliminates 0.5–1s wake-up freezes on USB mice, keyboards, controllers, and USB DACs",
+        "Improves stability for high-polling gaming mice (1000Hz–8000Hz)"
+      ],
+      "cons": [
+        "Very minor increase in USB host controller idle power draw on AC"
+      ],
+      "impact": "Laptops keep original battery (DC) behavior intact. 100% Anti-Cheat safe with immediate effect.",
+      "rollback": "Atomic Snapshot saves the original AC/DC USBSELECTIVESUSPEND indices and restores them via PowerCfg."
     },
     "input.bcd_dynamic_tick": {
       "name": "BCD: Disable Dynamic Tick",
-      "desc": "Sets disabledynamictick=yes for consistent system timer ticks. Risk: higher power use or board incompatibility."
+      "desc": "Sets disabledynamictick=yes for consistent system timer ticks. Risk: higher power use or board incompatibility.",
+      "mechanism": "Runs bcdedit /set {current} disabledynamictick yes to prevent Windows from stopping periodic system timer interrupts when CPUs enter idle states.",
+      "pros": [
+        "Can reduce timer tick jitter on specific hardware configurations",
+        "Useful when troubleshooting irregular DPC latency"
+      ],
+      "cons": [
+        "Increases idle power consumption; poor fit for battery usage",
+        "Offers minimal or negative benefit on some modern motherboards and virtualized setups"
+      ],
+      "impact": "Modifies Windows Boot Configuration Data (BCD) and requires a reboot. Anti-Cheat safe (does not enable testsigning or debug mode).",
+      "rollback": "Atomic Snapshot restores the prior disabledynamictick entry or runs bcdedit /deletevalue {current} disabledynamictick."
     },
     "input.bcd_platform_tick": {
       "name": "BCD: Enable Platform Tick",
-      "desc": "Forces hardware platform timer (useplatformtick=yes). Risk: may hurt performance or boot on unsupported boards."
+      "desc": "Forces hardware platform timer (useplatformtick=yes). Risk: may hurt performance or boot on unsupported boards.",
+      "mechanism": "Runs bcdedit /set {current} useplatformtick yes to force Windows to source clock ticks from the hardware platform timer instead of the synthetic timer.",
+      "pros": [
+        "Can stabilize clock drift on motherboards with buggy synthetic/TSC timers"
+      ],
+      "cons": [
+        "On modern CPUs (Intel 12th Gen+ / Ryzen 5000+), may add timer call overhead and slightly lower FPS",
+        "Requires reboot and risks boot instability on incompatible firmware"
+      ],
+      "impact": "Blocked on Laptops by Hardware Guard. Benchmark before and after, and revert immediately if latency worsens.",
+      "rollback": "Atomic Snapshot restores the previous useplatformtick value or removes it via bcdedit /deletevalue."
     },
     "input.msi_usb_audio": {
       "name": "Enable MSI Mode for USB & Audio",
-      "desc": "Enables MSI on PCI USB and MEDIA controllers to reduce DPC latency. Risk: audio/USB issues on unsupported hardware."
+      "desc": "Enables MSI on PCI USB and MEDIA controllers to reduce DPC latency. Risk: audio/USB issues on unsupported hardware.",
+      "mechanism": "Scans PCI USB and MEDIA device instances under Enum\\PCI and sets MSISupported=1 to move peripheral controllers from shared IRQ lines to PCIe Message Signaled Interrupts.",
+      "pros": [
+        "Reduces USB input interrupt jitter and prevents DPC audio crackling",
+        "Isolates peripheral controller interrupts from GPU/storage IRQ lines"
+      ],
+      "cons": [
+        "Legacy audio interfaces or USB controllers lacking MSI support may lose audio or stop enumerating ports",
+        "Requires a Windows reboot for drivers to reinitialize interrupts"
+      ],
+      "impact": "Expert tier requiring confirmation. If audio or USB fails after reboot, use Restore Center for one-click rollback.",
+      "rollback": "Atomic Snapshot saves the original MSISupported state for every touched USB/MEDIA device instance."
     },
     "net.throttling_off": {
       "name": "Disable Network Throttling Index",
-      "desc": "Sets NetworkThrottlingIndex=0xFFFFFFFF to prevent media-playback network throttling."
+      "desc": "Sets NetworkThrottlingIndex=0xFFFFFFFF to prevent media-playback network throttling.",
+      "mechanism": "Writes DWORD 0xFFFFFFFF to HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\NetworkThrottlingIndex, removing Windows' default 10 packets/ms NDIS cap during multimedia playback.",
+      "pros": [
+        "Prevents ping spikes and throughput drops while gaming alongside Discord voice, music, or video streams",
+        "Reduces network jitter on high-bandwidth connections"
+      ],
+      "cons": [
+        "Negligible increase in CPU packet-processing overhead under extreme network saturation"
+      ],
+      "impact": "100% safe for Ethernet, Wi-Fi, and all Anti-Cheat systems. Does not reset your network connection.",
+      "rollback": "Atomic Snapshot restores the exact prior NetworkThrottlingIndex value (Windows default is 10)."
     },
     "net.nic_power_off": {
       "name": "Disable NIC Power Saving (EEE)",
-      "desc": "Disables EEE/Green Ethernet/Power Saving on active physical adapters. Note: connection drops for 1–2s when applied."
+      "desc": "Disables EEE/Green Ethernet/Power Saving on active physical adapters. Note: connection drops for 1–2s when applied.",
+      "mechanism": "Uses Set-NetAdapterAdvancedProperty to set *EEE, EnableGreenEthernet, GreenEthernet, PowerSavingMode, and *SelectiveSuspend to 0—strictly for keywords reported as supported by each active physical NIC.",
+      "pros": [
+        "Eliminates Ethernet/Wi-Fi sleep wake-up latency spikes and sudden packet drops",
+        "Keeps link state rock-solid during long competitive sessions"
+      ],
+      "cons": [
+        "Causes a brief 1–2 second disconnect as the NIC driver re-applies settings",
+        "Slightly increases network adapter idle power draw"
+      ],
+      "impact": "Do not apply mid-match due to the 1–2 second link reset. Anti-Cheat safe; unsupported NIC keywords are skipped automatically.",
+      "rollback": "Atomic Snapshot stores every modified keyword's previous value per adapter and restores them via Set-NetAdapterAdvancedProperty."
     },
     "net.tcp_nodelay": {
       "name": "Enable TCPNoDelay & TcpAckFrequency",
-      "desc": "Disables Nagle buffering on TCP/IP interfaces to send game packets immediately. Reboot required."
+      "desc": "Disables Nagle buffering on TCP/IP interfaces to send game packets immediately. Reboot required.",
+      "mechanism": "Sets TcpAckFrequency=1 and TCPNoDelay=1 across interfaces under HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces so TCP acknowledgments and small packets transmit immediately without Nagle batching.",
+      "pros": [
+        "Lowers round-trip responsiveness in TCP-based MMOs, MOBAs, and game lobbies",
+        "Eliminates up to 200ms delayed-ACK / Nagle coalescing stalls"
+      ],
+      "cons": [
+        "Slightly increases small-packet overhead during bulk local TCP transfers",
+        "Does not change pure-UDP game traffic; requires a reboot for the TCP/IP stack"
+      ],
+      "impact": "Safe for browsers, games, and all Anti-Cheat software. Leaves IP/DHCP settings untouched.",
+      "rollback": "Atomic Snapshot saves original TcpAckFrequency and TCPNoDelay values per interface and restores them fully."
     },
     "net.dns_fast": {
       "name": "Switch to Fast Gaming DNS",
-      "desc": "Applies your chosen DNS provider (Cloudflare/Google/NextDNS) to active physical NICs."
+      "desc": "Applies your chosen DNS provider (Cloudflare/Google/NextDNS) to active physical NICs.",
+      "mechanism": "Calls Set-DnsClientServerAddress to assign your selected low-latency DNS pair (1.1.1.1 / 8.8.8.8 / NextDNS) on active physical network adapters.",
+      "pros": [
+        "Speeds up domain lookups for game launchers, patch CDNs, and matchmaking servers",
+        "Avoids slow or unreliable ISP DNS outages"
+      ],
+      "cons": [
+        "Does not lower in-match ping once connected directly to a game server IP",
+        "May bypass internal corporate DNS resolvers on enterprise networks"
+      ],
+      "impact": "Includes direct ICMP latency measurement per provider before applying. 100% Anti-Cheat safe.",
+      "rollback": "Atomic Snapshot records prior static DNS servers (or DHCP automatic mode) and restores them cleanly."
     },
     "net.nic_buffers": {
       "name": "Tune Interrupt Moderation & Buffers",
-      "desc": "Disables Interrupt Moderation and maximizes Receive/Transmit Buffers. Risk: slightly higher CPU usage and 1–2s drop."
+      "desc": "Disables Interrupt Moderation and maximizes Receive/Transmit Buffers. Risk: slightly higher CPU usage and 1–2s drop.",
+      "mechanism": "Calls Set-NetAdapterAdvancedProperty to disable *InterruptModeration (0) for immediate packet IRQ delivery and raises *ReceiveBuffers/*TransmitBuffers to the adapter's driver-reported maximum.",
+      "pros": [
+        "Minimizes NIC driver packet-queuing latency under real-time gameplay",
+        "Prevents ring-buffer packet drops during sudden traffic bursts"
+      ],
+      "cons": [
+        "Increases CPU interrupt load during heavy gigabit downloads on older CPUs",
+        "Triggers a brief 1–2 second link drop when applied"
+      ],
+      "impact": "Expert tier: avoid applying mid-match. Revert if you notice higher CPU usage during large downloads.",
+      "rollback": "Atomic Snapshot saves original *InterruptModeration, *ReceiveBuffers, and *TransmitBuffers values per NIC."
     }
   }
 }

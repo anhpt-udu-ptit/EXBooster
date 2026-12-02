@@ -14,7 +14,24 @@
     "cleaner": "Dọn rác",
     "monitor": "Giám sát",
     "restore": "Khôi phục",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "collapse": "Thu gọn thanh bên",
+    "expand": "Mở rộng thanh bên"
+  },
+  "window": {
+    "refresh": "Quét lại toàn hệ thống",
+    "minimize": "Thu nhỏ",
+    "maximize": "Phóng to",
+    "restore": "Khôi phục kích thước",
+    "close": "Đóng"
+  },
+  "loader": {
+    "bootTitle": "Đang quét hệ thống trước khi khởi chạy...",
+    "refreshTitle": "Đang làm mới toàn bộ dữ liệu hệ thống...",
+    "stepHardware": "Đang nhận diện phần cứng, quyền Admin & cài đặt...",
+    "stepTweaks": "Đang kiểm tra trạng thái 47 tinh chỉnh hệ thống...",
+    "stepBackground": "Đang quét tiến trình chạy ngầm & điểm ẩn thân...",
+    "stepReady": "Hoàn tất kiểm tra hệ thống."
   },
   "common": {
     "confirm": "Xác nhận",
@@ -55,7 +72,7 @@
     "count": "Số snapshot đã lưu"
   },
   "home": {
-    "smartBoost": "Chạy Smart Boost",
+    "smartBoost": "Tối ưu nhanh",
     "smartBoostDesc": "Tự động áp dụng các tinh chỉnh Safe phù hợp nhất với cấu hình phần cứng của máy và lưu snapshot hoàn tác.",
     "smartConfirmTitle": "Xác nhận chạy Smart Boost",
     "smartConfirmBody": "EXBooster sẽ tạo điểm khôi phục (Snapshot) và áp dụng các tối ưu hóa an toàn phù hợp với phần cứng hiện tại.",
@@ -70,17 +87,24 @@
     "beforeAfterTitle": "So sánh Trước vs Sau",
     "metric": "Chỉ số",
     "before": "Trước",
-    "after": "Sau"
+    "after": "Sau",
+    "readyStatus": "Sẵn sàng tối ưu",
+    "optimizingStatus": "Đang thực thi Smart Boost",
+    "hwSummarySubtitle": "Cấu hình được nhận diện tự động để chọn tinh chỉnh phù hợp"
   },
   "cleaner": {
     "title": "Dọn dẹp an toàn (Allowlist cứng)",
     "subtitle": "Chỉ quét và dọn thư mục tạm/Shader Cache hợp lệ; không bao giờ chạm thư mục game hoặc theo symlink/junction.",
     "scan": "Quét lại",
-    "clean": "Dọn đã chọn",
+    "clean": "Dọn dẹp",
+    "autoSelectSafe": "Chọn mục an toàn",
     "files": "tệp",
     "confirmTitle": "Xác nhận dọn rác",
     "confirmBody": "Các tệp tạm và shader cache đã chọn sẽ bị xóa vĩnh viễn. Tệp đang được sử dụng sẽ được bỏ qua.",
     "cleanedSummary": "Đã giải phóng {{freed}} ({{deleted}} tệp đã xóa, {{skipped}} tệp bỏ qua).",
+    "gameGuardTitle": "Bảo vệ thư mục game đang bật",
+    "gameGuardDesc": "Allowlist cứng chỉ quét cache hệ thống và shader driver, từ chối mọi đường dẫn game hoặc symlink/junction.",
+    "selectedSummary": "Tổng dung lượng đã chọn",
     "target": {
       "user_temp": "Thư mục Temp người dùng (%TEMP%)",
       "windows_temp": "Windows Temp (C:\\Windows\\Temp)",
@@ -94,17 +118,38 @@
   "monitor": {
     "title": "Giám sát phần cứng & Benchmark",
     "subtitle": "Cập nhật mỗi 1 giây khi mở trang này (NVML / ADLX / PDH + Ping + Timer).",
-    "runBenchmark": "Chạy Benchmark 5 giây",
+    "runBenchmark": "Benchmark 5s",
     "cpu": "CPU",
+    "cpuFreqNa": "Xung nhịp --",
     "ram": "RAM đang dùng",
+    "ramAvail": "Trống",
+    "ramCommit": "Commit",
     "ping": "Ping (1.1.1.1)",
     "timer": "Timer Resolution",
+    "diskIo": "Ổ đĩa",
+    "networkIo": "Lưu lượng mạng",
+    "processes": "Tiến trình",
+    "uptime": "Thời gian chạy",
     "gpuUtil": "Tải GPU",
     "temp": "Nhiệt độ",
     "vram": "VRAM",
+    "gpuClock": "Xung nhịp",
+    "gpuPower": "Công suất",
+    "gpuFan": "Quạt",
+    "serversTitle": "Ping Server Game",
+    "serversSubtitle": "Đo song song ping, jitter và mất gói tới các cụm máy chủ Valorant / FPS khu vực.",
+    "pingServers": "Đo ping game",
+    "serverStatus": {
+      "good": "Tốt",
+      "ok": "Ổn",
+      "high": "Cao",
+      "unreachable": "Mất kết nối"
+    },
     "latestBench": "Kết quả Benchmark mới nhất",
     "reportsTitle": "Lịch sử Before / After",
-    "noReports": "Chưa có báo cáo Benchmark nào."
+    "noReports": "Chưa có báo cáo Benchmark nào.",
+    "waitingSample": "Đang lấy mẫu cảm biến...",
+    "liveBadge": "Trực tiếp 1Hz"
   },
   "delta": {
     "cpuAvg": "CPU trung bình (%)",
@@ -129,7 +174,61 @@
     "customGames": "Game tùy chỉnh thêm (.exe)",
     "suspendList": "Ứng dụng nền tạm dừng khi chơi (.exe)",
     "exePlaceholder": "Ví dụ: chrome.exe",
-    "add": "Thêm"
+    "add": "Thêm",
+    "autoSelect": "Tự chọn",
+    "valorantReady": "Chuẩn Valorant"
+  },
+  "networkTools": {
+    "title": "Kiểm tra & Sửa mạng",
+    "subtitle": "Đo ping, jitter, mất gói giữa router với mạng ngoài và xử lý lỗi mạng cục bộ an toàn.",
+    "networkCheck": "Kiểm tra mạng",
+    "fixNetwork": "Sửa lỗi mạng",
+    "autoDns": "Tự chọn DNS",
+    "resetStack": "Đặt lại TCP/IP",
+    "resetStackConfirmTitle": "Đặt lại Winsock & TCP/IP?",
+    "resetStackConfirmBody": "Thao tác này đặt lại Winsock và ngăn xếp TCP/IP của Windows, làm ngắt mạng tạm thời 2-5 giây.",
+    "fixComplete": "Đã sửa mạng",
+    "pausedHogs": "Đã tạm dừng: {{list}}",
+    "gateway": "Router nội bộ",
+    "external": "Mạng ngoài (1.1.1.1)",
+    "ping": "Ping",
+    "jitter": "Jitter",
+    "loss": "Mất gói",
+    "wifi": "Wi-Fi",
+    "ethernet": "Dây LAN",
+    "mtuOk": "Ổn định",
+    "mtuFrag": "Phân mảnh",
+    "hogsTitle": "App nền đang chiếm băng thông ({{count}})",
+    "autoDnsChosen": "Đã áp dụng DNS nhanh nhất: {{provider}}",
+    "verdictTitle": {
+      "healthy": "Đường truyền đang ổn định",
+      "localPc": "Lỗi trên máy hoặc phân mảnh MTU",
+      "localWifiOrRouter": "Sóng Wi-Fi yếu hoặc lỗi Router nội bộ",
+      "ispOrGameServer": "Lỗi tuyến nhà mạng ISP hoặc server game"
+    },
+    "verdictDesc": {
+      "healthy": "Cả router nội bộ lẫn mạng ngoài đều có ping thấp, jitter ổn định và không mất gói.",
+      "localPc": "Phát hiện app nền chiếm băng thông hoặc MTU phân mảnh. Bấm Sửa lỗi mạng để làm sạch cache và tạm dừng app an toàn.",
+      "localWifiOrRouter": "Ping, jitter hoặc rớt gói xuất hiện ngay từ máy tới router, hoặc tín hiệu Wi-Fi yếu. Hãy lại gần router hoặc cắm dây LAN.",
+      "ispOrGameServer": "Kết nối tới router vẫn sạch nhưng nghẽn xảy ra ở tuyến ngoài nhà mạng ISP hoặc server Valorant."
+    }
+  },
+  "batch": {
+    "autoSelectSafe": "Chọn mục an toàn",
+    "autoSelect": "Tự chọn",
+    "allSafe": "Tất cả an toàn",
+    "bandwidth": "Tốn mạng",
+    "updaters": "Cập nhật nền",
+    "clear": "Bỏ chọn",
+    "apply": "Áp dụng",
+    "pauseInGame": "Tạm dừng khi chơi",
+    "disableStartup": "Tắt khởi động",
+    "restore": "Khôi phục",
+    "selectedCount": "Đã chọn {{count}} mục",
+    "appliedCount": "Đã áp dụng {{count}} tinh chỉnh.",
+    "pausedInGameCount": "Đã thêm {{count}} app vào Game Mode.",
+    "disabledCount": "Đã tắt {{count}} mục khởi động.",
+    "restoredCount": "Đã khôi phục {{count}} mục."
   },
   "pillar": {
     "cpuPower": "CPU & Nguồn",
@@ -148,7 +247,11 @@
     "noDgpu": "Không phát hiện GPU rời NVIDIA hoặc AMD.",
     "noNvidia": "Không phát hiện GPU NVIDIA.",
     "noAmd": "Không phát hiện GPU AMD hoặc không hỗ trợ ADLX.",
-    "noNic": "Không có card mạng vật lý đang hoạt động hỗ trợ thuộc tính này."
+    "noNic": "Không có card mạng vật lý đang hoạt động hỗ trợ thuộc tính này.",
+    "amdX3dMultiCcd": "Bỏ qua trên CPU AMD Multi-CCD X3D (7950X3D/7900X3D/9950X3D) để bảo toàn cơ chế 3D V-Cache CCD parking.",
+    "notIntelHybrid": "Chỉ áp dụng cho CPU Intel kiến trúc Hybrid (P-core + E-core).",
+    "noNvme": "Không phát hiện ổ cứng NVMe PCIe.",
+    "noTasks": "Không tìm thấy tác vụ Telemetry tương ứng trên máy này."
   },
   "tweaksPage": {
     "expertLocked": "Các mục Expert đang bị khóa. Hãy mở khóa trong Cài đặt trước khi áp dụng.",
@@ -167,7 +270,123 @@
     "dnsTitle": "Chọn DNS & Đo Ping trực tiếp",
     "dnsMeasure": "Đo Ping DNS",
     "dnsProvider": "Nhà cung cấp DNS",
-    "unreachable": "Không phản hồi"
+    "unreachable": "Không phản hồi",
+    "filterAll": "Tất cả",
+    "filterSafe": "Safe",
+    "filterExpert": "Expert",
+    "emptyFilter": "Không có tinh chỉnh nào khớp bộ lọc hiện tại."
+  },
+  "hover": {
+    "detailsBadge": "Chi tiết",
+    "inspectDetails": "Xem giải thích chi tiết cho {{name}}",
+    "antiCheatSafe": "An toàn Anti-Cheat (User-Mode)",
+    "briefNetworkDrop": "Ngắt mạng 1–2s",
+    "mechanism": "Cơ chế kỹ thuật",
+    "pros": "Ưu điểm",
+    "cons": "Nhược điểm",
+    "impact": "Ảnh hưởng & Rủi ro tiềm ẩn",
+    "rollback": "Hoàn tác (Atomic Snapshot)"
+  },
+  "rollbackKind": {
+    "registry": "Registry Snapshot",
+    "powerPlan": "Power Plan GUID",
+    "powerValue": "PowerCfg AC/DC Index",
+    "bcd": "BCD Store Entry",
+    "nicProperty": "NIC Advanced Property",
+    "dns": "DNS Interface Baseline",
+    "memoryCompression": "MMAgent State",
+    "nvDrs": "NVAPI DRS Base Profile",
+    "amdAdlx": "AMD ADLX Toggle",
+    "scheduledTask": "Scheduled Task State",
+    "mixed": "Multi-Target Snapshot"
+  },
+  "scanner": {
+    "title": "Quét sâu Phần mềm Chạy ngầm & Điểm Ẩn thân",
+    "userModeBadge": "User-Mode + Admin (An toàn Anti-Cheat)",
+    "subtitle": "Quét toàn bộ tiến trình chạy ngầm (không cửa sổ, ẩn khay, Session 0), chữ ký số, nguồn kích hoạt và các điểm tự khởi chạy (Registry Run/RunOnce/Policies, Startup, Scheduled Tasks, Dịch vụ ngoài Microsoft, UWP, WMI). Các tiến trình Hệ thống/PPL/Anti-Cheat/Defender được khóa cứng Read-Only.",
+    "rescan": "Quét lại",
+    "statProcesses": "Tổng tiến trình",
+    "statHidden": "Ẩn / Không cửa sổ",
+    "statSession0": "Nền Session 0",
+    "statUnsigned": "Chưa ký số",
+    "statPersistence": "Điểm tự khởi chạy",
+    "statProtected": "Khóa bảo vệ",
+    "wmiAlert": "Phát hiện {{count}} WMI Event Subscription bất thường trong root\\subscription. Chỉ hiển thị cảnh báo (chế độ Read-Only) để tránh tác động sai.",
+    "tabProcesses": "Tiến trình chạy ngầm",
+    "tabPersistence": "Điểm ẩn thân & Tự khởi chạy",
+    "searchPlaceholder": "Lọc theo tên, đường dẫn, nhà phát hành...",
+    "empty": "Không có mục nào khớp bộ lọc hiện tại.",
+    "protectedReadOnly": "Protected (Read-Only)",
+    "readOnlyWarning": "Chỉ đọc (Cảnh báo)",
+    "suspend": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "addGameMode": "Thêm vào Game Mode",
+    "inGameMode": "Đã trong Game Mode",
+    "persistenceToggled": "Đã chuyển '{{name}}' sang {{state}} (đã lưu Atomic Snapshot).",
+    "processSuspended": "Đã tạm dừng tiến trình {{name}} (PID {{pid}}).",
+    "processResumed": "Đã khôi phục tiến trình {{name}} (PID {{pid}}).",
+    "addedToGameMode": "Đã thêm {{name}} vào danh sách tự tạm dừng khi vào Game Mode.",
+    "risk": {
+      "protected": "Protected",
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Rủi ro cao"
+    },
+    "visibility": {
+      "visible": "Có cửa sổ",
+      "hiddenTray": "Ẩn / Khay hệ thống",
+      "windowless": "Không cửa sổ",
+      "sessionZero": "Session 0 (Nền)"
+    },
+    "sig": {
+      "microsoft": "Microsoft",
+      "verified": "Đã ký số",
+      "unsigned": "Chưa ký số",
+      "unknown": "Không xác định"
+    },
+    "procFilter": {
+      "all": "Tất cả",
+      "high": "Rủi ro Cao/TB",
+      "hidden": "Ẩn / Không cửa sổ",
+      "sessionZero": "Session 0",
+      "unsigned": "Chưa ký số",
+      "protected": "Protected"
+    },
+    "sortLabel": "Sắp xếp",
+    "netShort": "Mạng",
+    "sort": {
+      "default": "Mặc định",
+      "cpu": "CPU",
+      "ram": "RAM",
+      "gpu": "GPU",
+      "network": "Mạng"
+    },
+    "persistFilter": {
+      "all": "Tất cả",
+      "high": "Rủi ro Cao/TB",
+      "registry": "Registry & Startup",
+      "tasks": "Scheduled Tasks",
+      "services": "Dịch vụ ngoài MS",
+      "uwp": "UWP Background",
+      "wmi": "WMI (Chỉ đọc)",
+      "protected": "Protected"
+    },
+    "kind": {
+      "hkcuRun": "HKCU Run",
+      "hklmRun": "HKLM Run",
+      "hklmRun32": "HKLM Run (WOW64)",
+      "hkcuRunOnce": "HKCU RunOnce",
+      "hklmRunOnce": "HKLM RunOnce",
+      "hklmRunOnce32": "HKLM RunOnce (32-bit)",
+      "hkcuPolicyRun": "HKCU Policy Run",
+      "hklmPolicyRun": "HKLM Policy Run",
+      "userFolder": "Startup User",
+      "commonFolder": "Startup Common",
+      "scheduledTask": "Scheduled Task",
+      "nonMsService": "Dịch vụ ngoài MS",
+      "uwpBackground": "UWP Background",
+      "wmiSubscription": "WMI Subscription"
+    }
   },
   "restore": {
     "title": "Trung tâm Khôi phục",
@@ -179,7 +398,11 @@
     "restorePointOk": "Có System Restore Point",
     "restorePointNo": "Không có Restore Point",
     "entriesCount": "thay đổi",
-    "done": "Đã khôi phục {{count}} mục."
+    "done": "Đã khôi phục {{count}} mục.",
+    "partialFailed": "{{count}} mục không thể khôi phục và vẫn được giữ lại trong snapshot:",
+    "baselineBadge": "Mốc gốc hệ thống",
+    "timelineHint": "Nhật ký thay đổi theo thứ tự mới nhất trước",
+    "tweakRevertHint": "Nhấn vào từng mã tinh chỉnh bên dưới để hoàn tác riêng lẻ"
   },
   "settings": {
     "title": "Cài đặt",
@@ -188,124 +411,724 @@
     "expertUnlockTitle": "Mở khóa chế độ Expert?",
     "expertUnlockBody": "Chế độ Expert có thể ảnh hưởng đến khả năng khởi động hoặc mạng trên một số máy. Hãy đảm bảo bạn hiểu rõ tác động trước khi dùng.",
     "runInBackground": "Chạy nền dưới System Tray khi đóng cửa sổ",
-    "runInBackgroundDesc": "Hủy cửa sổ WebView2 để giữ tiến trình Rust nền siêu nhẹ."
+    "runInBackgroundDesc": "Hủy cửa sổ WebView2 để giữ tiến trình Rust nền siêu nhẹ.",
+    "sectionSafety": "An toàn & Phân tầng tinh chỉnh",
+    "sectionSystem": "Hệ thống & Chạy nền",
+    "sectionLanguage": "Ngôn ngữ giao diện",
+    "langDesc": "Chuyển đổi tức thì giữa Tiếng Việt và English.",
+    "sectionAppearance": "Hình nền & Độ mờ giao diện",
+    "wallpaperTitle": "Ảnh nền tùy chỉnh",
+    "wallpaperDesc": "Đặt ảnh ở lớp cuối cùng phía sau giao diện kính mờ (PNG, JPG, WebP).",
+    "wallpaperChoose": "Chọn ảnh",
+    "wallpaperRemove": "Gỡ ảnh",
+    "wallpaperEmpty": "Chưa chọn ảnh nền (đang dùng nền đen mặc định)",
+    "wallpaperError": "Không thể nạp hoặc lưu ảnh này. Hãy thử ảnh có dung lượng nhỏ hơn.",
+    "blurLabel": "Độ mờ lớp blur phía trên",
+    "blurDesc": "Điều chỉnh độ mờ phủ trực tiếp lên ảnh nền.",
+    "dimLabel": "Độ tối lớp phủ bảo vệ chữ",
+    "dimDesc": "Giữ độ tương phản dễ đọc khi dùng ảnh nền sáng."
   },
   "tweak": {
     "cpu.gaming_plan": {
       "name": "Gói năng lượng EXBooster Gaming",
-      "desc": "Tạo và kích hoạt gói nguồn tối ưu theo Desktop (Ultimate/High Perf) hoặc Laptop (Balanced EPP=20) để giảm giật xung nhịp."
+      "desc": "Tạo và kích hoạt gói nguồn tối ưu theo Desktop (Ultimate/High Perf) hoặc Laptop (Balanced EPP=20) để giảm giật xung nhịp.",
+      "mechanism": "Nhân bản gói nguồn hệ thống qua PowerCfg (/duplicatescheme) tạo plan riêng 'EXBooster Gaming' và kích hoạt bằng /setactive. Trên Desktop dùng nền Ultimate/High Performance; trên Laptop dùng nền Balanced kèm giảm PERFEPP (AC=20) để giữ xung mượt mà không ép nhiệt.",
+      "pros": [
+        "Giảm hiện tượng tụt xung nhịp đột ngột gây drop 1% Low FPS",
+        "Tự điều chỉnh chiến lược riêng cho Desktop và Laptop",
+        "Có hiệu lực ngay lập tức không cần khởi động lại"
+      ],
+      "cons": [
+        "Tăng nhẹ điện năng tiêu thụ ở chế độ chờ trên Desktop",
+        "Quạt CPU có thể phản hồi sớm hơn khi mở ứng dụng nặng"
+      ],
+      "impact": "An toàn với mọi Anti-Cheat (Vanguard, FACEIT, EAC, BattlEye). Trên Laptop khi chạy pin (DC), giá trị EPP pin gốc được giữ nguyên để bảo toàn thời lượng pin.",
+      "rollback": "Atomic Snapshot lưu GUID gói nguồn đang bật trước đó và tự động gọi PowerCfg /setactive về đúng gói nguồn gốc."
     },
     "cpu.mmcss_games": {
       "name": "Ưu tiên MMCSS cho Game",
-      "desc": "Tăng ưu tiên CPU/GPU và đặt SystemResponsiveness=10 cho tác vụ Games trong Multimedia Class Scheduler. Cần khởi động lại."
+      "desc": "Tăng ưu tiên CPU/GPU và đặt SystemResponsiveness=10 cho tác vụ Games trong Multimedia Class Scheduler. Cần khởi động lại.",
+      "mechanism": "Cấu hình dịch vụ Multimedia Class Scheduler (MMCSS) dưới nhánh Games: đặt GPU Priority=8, Priority=6, Scheduling Category=High, SFIO Priority=High và giảm SystemResponsiveness từ 20 xuống 10 để dành tối đa 90% băng thông lịch trình cho tác vụ thời gian thực.",
+      "pros": [
+        "Giảm giật hình do tiến trình nền tranh chấp lịch CPU/GPU",
+        "Ổn định frame-time trong các tựa game FPS/eSports nhạy độ trễ"
+      ],
+      "cons": [
+        "Ứng dụng nền ít quan trọng có thể phản hồi chậm hơn nhẹ khi đang chơi game",
+        "Cần khởi động lại Windows để dịch vụ MMCSS nạp cấu hình mới"
+      ],
+      "impact": "Không ảnh hưởng Sleep, âm thanh hay Anti-Cheat. Chỉ tác động tới cách Windows phân bổ ưu tiên luồng đa phương tiện và game.",
+      "rollback": "Atomic Snapshot lưu nguyên giá trị 5 khóa Registry trước khi ghi và khôi phục chính xác hoặc xóa khóa tạo mới."
     },
     "cpu.power_throttling_off": {
       "name": "Tắt Power Throttling",
-      "desc": "Ngăn Windows tự hạ xung tiến trình nền/game trên Desktop; không tự bật cho Laptop để tránh quá nhiệt. Cần khởi động lại."
+      "desc": "Ngăn Windows tự hạ xung tiến trình nền/game trên Desktop; không tự bật cho Laptop để tránh quá nhiệt. Cần khởi động lại.",
+      "mechanism": "Đặt khóa Policy PowerThrottlingOff=1 trong Control\\Power\\PowerThrottling để tắt cơ chế tự hạ mức hiệu năng (QoS EcoQoS/Power Throttling) của bộ lập lịch Windows.",
+      "pros": [
+        "Tránh tình trạng game hoặc app thu nhỏ/borderless bị hạ xung đột ngột",
+        "Giữ độ trễ khung hình đồng đều hơn trên hệ thống Desktop"
+      ],
+      "cons": [
+        "Tăng tiêu thụ điện và nhiệt độ khi có nhiều tiến trình nền hoạt động",
+        "Giảm thời lượng pin rõ rệt nếu bật thủ công trên Laptop"
+      ],
+      "impact": "Smart Boost tự động bỏ qua trên Laptop. An toàn 100% với Anti-Cheat; cần khởi động lại để kernel áp dụng toàn bộ.",
+      "rollback": "Atomic Snapshot lưu giá trị PowerThrottlingOff gốc (hoặc xóa khóa nếu máy vốn chưa có) để trở về mặc định."
     },
     "cpu.core_parking_off": {
       "name": "Tắt CPU Core Parking (AC)",
-      "desc": "Giữ 100% nhân CPU hoạt động khi cắm nguồn, giảm trễ đánh thức nhân. Rủi ro: tăng điện năng tiêu thụ ở chế độ nghỉ."
+      "desc": "Giữ 100% nhân CPU hoạt động khi cắm nguồn, giảm trễ đánh thức nhân. Rủi ro: tăng điện năng tiêu thụ ở chế độ nghỉ.",
+      "mechanism": "Đặt thuộc tính ẩn CPMINCORES (0cc5b647-c1df-4637-891a-dec35c318583) trong nhóm SUB_PROCESSOR về 100% cho chế độ cắm nguồn (AC) trên Power Plan hiện hành, giữ nguyên chế độ pin (DC).",
+      "pros": [
+        "Loại bỏ độ trễ micro-stutter khi nhân CPU chuyển từ trạng thái ngủ (parked) sang tải game",
+        "Cải thiện độ nhạy phản hồi trên các CPU non-hybrid nhiều nhân"
+      ],
+      "cons": [
+        "CPU tiêu thụ nhiều điện và tỏa nhiệt hơn ở trạng thái nghỉ",
+        "Có thể làm sai lệch lịch trình P/E-core trên Intel Hybrid hoặc 3D V-Cache trên AMD Multi-CCD"
+      ],
+      "impact": "Tự động khóa (Hardware Guard) trên CPU Intel Hybrid. Chỉ khuyến nghị cho người dùng Desktop hiểu rõ nhiệt độ hệ thống; không ảnh hưởng Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu chính xác cặp chỉ số AC/DC gốc của CPMINCORES và khôi phục tức thì qua PowerCfg."
     },
     "cpu.idle_thresholds": {
       "name": "Tối ưu Idle Demote / Promote",
-      "desc": "Đặt ngưỡng chuyển trạng thái nghỉ CPU lên 100% khi cắm nguồn để giữ xung ổn định trên Desktop."
+      "desc": "Đặt ngưỡng chuyển trạng thái nghỉ CPU lên 100% khi cắm nguồn để giữ xung ổn định trên Desktop.",
+      "mechanism": "Đặt cặp thuộc tính ẩn IDLEDEMOTE và IDLEPROMOTE trong SUB_PROCESSOR lên 100% khi cắm nguồn AC, ngăn CPU liên tục trượt sâu vào các trạng thái C-State tiết kiệm điện khi tải dao động.",
+      "pros": [
+        "Giảm dao động độ trễ DPC và micro-stutter khi tải CPU thay đổi nhanh",
+        "Giữ xung boost ổn định hơn khi chơi game cạnh tranh"
+      ],
+      "cons": [
+        "Tăng rõ rệt điện năng và nhiệt độ nghỉ của CPU",
+        "Có thể giảm nhẹ xung boost đơn nhân tối đa nếu CPU chạm ngưỡng nhiệt/TDP"
+      ],
+      "impact": "Bị chặn trên Laptop bởi Hardware Guard để bảo vệ nhiệt độ và pin. An toàn với Anti-Cheat; có tác dụng ngay không cần reboot.",
+      "rollback": "Atomic Snapshot lưu cặp AC/DC gốc của cả IDLEDEMOTE và IDLEPROMOTE rồi hoàn trả qua PowerCfg."
+    },
+    "cpu.pcie_aspm_off": {
+      "name": "Tắt PCIe Link State Power Management (ASPM)",
+      "desc": "Tắt tiết kiệm điện khe PCIe (GPU/NVMe) trên Desktop để loại bỏ độ trễ đánh thức bus PCIe.",
+      "mechanism": "Đặt thuộc tính PowerCfg SUB_PCIEXPRESS / ASPM (ee12f906-d277-404b-b6da-e5fa1a576df5) về 0 (Off) trên Desktop, ngăn liên kết PCIe của GPU và NVMe hạ sang trạng thái L0s/L1 khi tải thấp.",
+      "pros": [
+        "Giảm micro-stutter và độ trễ đánh thức khe PCIe của GPU rời và ổ NVMe",
+        "Có hiệu lực ngay lập tức mà không cần khởi động lại"
+      ],
+      "cons": [
+        "Tăng nhẹ vài Watt điện năng tiêu thụ ở chế độ nghỉ"
+      ],
+      "impact": "Bị khóa cứng trên Laptop bởi Hardware Guard để bảo vệ pin và nhiệt độ. 100% an toàn với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu cặp chỉ số AC/DC ASPM ban đầu và khôi phục ngay qua PowerCfg."
+    },
+    "cpu.hetero_policy_perf": {
+      "name": "Intel Hybrid: Ưu tiên P-Core cho tác vụ Game",
+      "desc": "Cấu hình chính sách lập lịch dị nhân ẩn (PowerCfg) để ưu tiên P-Core cho luồng chính và luồng ngắn trên CPU Intel Hybrid.",
+      "mechanism": "Đặt thuộc tính ẩn SCHEDPOLICY (93b8b6dc-0698-4d1c-9ee4-0644e900c85d) và SHORTSCHEDPOLICY (bae08b81-2d5e-4688-ad6a-132433566544) về 4 (Prefer performant processors) khi cắm nguồn AC trên CPU Intel Hybrid.",
+      "pros": [
+        "Giảm tình trạng luồng game bị đẩy nhầm sang nhân tiết kiệm điện (E-core) gây tụt 1% Low FPS",
+        "Hoạt động song hành cùng Intel Thread Director thay vì tắt Core Parking"
+      ],
+      "cons": [
+        "Tăng nhẹ điện năng tiêu thụ khi cắm sạc vì P-core xử lý nhiều tác vụ ngắn hơn"
+      ],
+      "impact": "Chỉ kích hoạt trên CPU Intel Hybrid (Gen 12/13/14/Core Ultra); giữ nguyên chế độ pin (DC) cho Laptop. An toàn 100% với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu chính xác AC/DC gốc của cả 2 thuộc tính Heterogeneous Scheduling và hoàn trả qua PowerCfg."
+    },
+    "cpu.win32_priority_separation": {
+      "name": "Tối ưu Win32PrioritySeparation (0x26)",
+      "desc": "Chỉnh quantum lịch trình CPU sang Short + Variable + High Foreground Boost (0x26) để tăng độ nhạy cửa sổ game.",
+      "mechanism": "Ghi giá trị DWORD 0x26 (38) vào HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl\\Win32PrioritySeparation — cấu hình chính thống của Windows Scheduler cho lát cắt thời gian ngắn, biến thiên và ưu tiên cửa sổ đang hiển thị.",
+      "pros": [
+        "Cải thiện độ nhạy input và phản hồi khung hình của cửa sổ game đang focus",
+        "Có hiệu lực ngay lập tức không cần khởi động lại"
+      ],
+      "cons": [
+        "Ứng dụng chạy nền nặng (render, biên dịch, mã hóa OBS trên CPU) có thể chậm hơn khi game đang mở toàn màn hình"
+      ],
+      "impact": "Tầng Expert: an toàn với mọi Anti-Cheat, dễ đo so sánh cảm giác mượt và hoàn tác ngay nếu không phù hợp.",
+      "rollback": "Atomic Snapshot lưu giá trị Win32PrioritySeparation gốc (mặc định Windows là 0x02) và khôi phục tức thì."
+    },
+    "ram.ntfs_last_access_off": {
+      "name": "Tắt ghi thời gian truy cập NTFS Last Access",
+      "desc": "Đặt NtfsDisableLastAccessUpdate=0x80000001 để giảm ghi metadata không cần thiết lên ổ SSD/NVMe.",
+      "mechanism": "Ghi 0x80000001 (System Managed, Disabled) vào HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisableLastAccessUpdate, ngừng cập nhật timestamp 'Last Accessed' mỗi khi game đọc hàng nghìn tệp asset.",
+      "pros": [
+        "Giảm tải ghi I/O ngẫu nhiên khi tải bản đồ hoặc shader game dung lượng lớn",
+        "Kéo dài tuổi thọ TBW của ổ SSD/NVMe"
+      ],
+      "cons": [
+        "Không cập nhật mốc 'Date Accessed' của tệp (rất ít ứng dụng sao lưu doanh nghiệp cần trường này)"
+      ],
+      "impact": "Chỉ kích hoạt khi có ổ SSD/NVMe. An toàn 100% cho Windows, ứng dụng và Anti-Cheat.",
+      "rollback": "Atomic Snapshot khôi phục chính xác giá trị NtfsDisableLastAccessUpdate gốc."
+    },
+    "ram.nvme_idle_off": {
+      "name": "Tắt NVMe Idle Power Timeout (AC)",
+      "desc": "Đặt thời gian chờ ngủ của ổ NVMe về 0 khi cắm điện trên Desktop để tránh khựng lúc nạp tài nguyên game.",
+      "mechanism": "Đặt cặp thuộc tính ẩn NVME_IDLE_PRIMARY (d639518a-e56d-4345-8af2-b9f32fb26109) và NVME_IDLE_SECONDARY (d3d55efd-c1ff-424e-9dc3-441be7833010) trong SUB_DISK về 0 trên AC của Power Plan hiện hành.",
+      "pros": [
+        "Loại bỏ micro-stutter do độ trễ đánh thức ổ NVMe khi game nạp texture/map đột ngột",
+        "Áp dụng tức thì không cần khởi động lại"
+      ],
+      "cons": [
+        "Nhiệt độ ổ NVMe ở trạng thái nghỉ có thể tăng nhẹ 1–3 độ C"
+      ],
+      "impact": "Bị chặn trên Laptop (bảo vệ pin/nhiệt) và trên máy không có NVMe. An toàn tuyệt đối với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu cặp giá trị AC/DC gốc của hai thuộc tính NVMe Idle và hoàn trả qua PowerCfg."
+    },
+    "ram.ntfs_8dot3_off": {
+      "name": "Tắt tạo tên ngắn NTFS 8.3 (Legacy DOS)",
+      "desc": "Đặt NtfsDisable8dot3NameCreation=1 để tăng tốc tạo và duyệt thư mục chứa hàng nghìn tệp nhỏ trên SSD/NVMe.",
+      "mechanism": "Ghi DWORD 1 vào HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisable8dot3NameCreation, tắt sinh bí danh MS-DOS 8.3 khi tạo tệp mới trên NTFS.",
+      "pros": [
+        "Tăng tốc tạo, giải nén và duyệt thư mục shader/mod chứa hàng chục nghìn tệp nhỏ",
+        "Giảm overhead bảng MFT trên ổ SSD/NVMe"
+      ],
+      "cons": [
+        "Phần mềm 16-bit cực cổ (trước thời Windows XP) có thể cần tên 8.3",
+        "Cần khởi động lại Windows để áp dụng cho các tệp mới tạo"
+      ],
+      "impact": "Không ảnh hưởng tên tệp đã tồn tại hay ứng dụng 32/64-bit hiện đại; an toàn 100% với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu giá trị NtfsDisable8dot3NameCreation gốc và khôi phục chính xác."
+    },
+    "debloat.wer_off": {
+      "name": "Tắt Windows Error Reporting (WER)",
+      "desc": "Tắt dịch vụ WerSvc và chính sách WER để Windows không ghi memory dump lớn và tải báo cáo lỗi ngầm.",
+      "mechanism": "Đặt Policy Windows Error Reporting\\Disabled=1 và đổi HKLM\\SYSTEM\\CurrentControlSet\\Services\\WerSvc\\Start=4 (Disabled).",
+      "pros": [
+        "Ngăn Windows làm treo ổ đĩa/CPU nhiều giây để tạo dump bộ nhớ khổng lồ khi một ứng dụng phụ bị crash",
+        "Giảm tải dịch vụ nền và dung lượng rác trong thư mục WER"
+      ],
+      "cons": [
+        "Không tự động gửi báo cáo lỗi sự cố về Microsoft và không tự tạo crash dump WER mặc định",
+        "Cần khởi động lại Windows để dừng hẳn dịch vụ"
+      ],
+      "impact": "Tầng Expert: không ảnh hưởng Windows Defender, Audio, Mạng hay Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu cả khóa Policy Disabled và Start gốc của dịch vụ WerSvc để hoàn trả 100%."
+    },
+    "net.flow_control_off": {
+      "name": "Tắt NIC Flow Control & Packet Coalescing",
+      "desc": "Tắt *FlowControl và *PacketCoalescing trên card mạng vật lý để giảm độ trễ gom gói và tạm dừng truyền.",
+      "mechanism": "Dùng Set-NetAdapterAdvancedProperty đặt *FlowControl=0 và *PacketCoalescing=0 trên các card mạng vật lý đang hoạt động có hỗ trợ thuộc tính này.",
+      "pros": [
+        "Tránh hiện tượng NIC tạm dừng phát gói (PAUSE frame) hoặc gom gói tin gây tăng jitter trong game eSports",
+        "Tối ưu đường truyền độ trễ thấp trên kết nối Ethernet ổn định"
+      ],
+      "cons": [
+        "Kết nối mạng ngắt tạm 1–2 giây khi áp dụng",
+        "Trên mạng LAN có switch quá tải nặng, tắt Flow Control có thể làm tăng nhẹ tỉ lệ gửi lại gói TCP"
+      ],
+      "impact": "Tầng Expert: tránh bật khi đang trong trận. Bỏ qua tự động các thuộc tính NIC không hỗ trợ; an toàn với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu chính xác giá trị *FlowControl và *PacketCoalescing ban đầu trên từng adapter."
+    },
+    "net.nic_offloads": {
+      "name": "Tắt NIC LSO & Offload Tiết kiệm điện",
+      "desc": "Tắt Large Send Offload (IPv4/IPv6) và offload ARP/NS trên card mạng vật lý để hạn chế dồn gói và rớt nhịp mạng.",
+      "mechanism": "Đặt *LsoV2IPv4, *LsoV2IPv6, *PMARPOffload và *PMNSOffload về 0 qua Set-NetAdapterAdvancedProperty trên các adapter đang bật có hỗ trợ.",
+      "pros": [
+        "Giảm hiện tượng dồn gói burst và nghẽn vi mô khi giao tiếp server game FPS",
+        "Tự động bỏ qua các thuộc tính card mạng không hỗ trợ"
+      ],
+      "cons": [
+        "Ngắt mạng tạm thời 1-3 giây ngay khi áp dụng",
+        "Tăng nhẹ tải CPU khi tải file dung lượng lớn"
+      ],
+      "impact": "Tầng Expert: không bật giữa trận đấu. An toàn 100% với Riot Vanguard và các Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu lại từng thuộc tính offload gốc trên mỗi adapter để hoàn tác nguyên trạng."
+    },
+    "ram.disable_paging_executive": {
+      "name": "Giữ Kernel & Driver trên RAM (DisablePagingExecutive)",
+      "desc": "Đặt DisablePagingExecutive=1 cho máy >= 32 GB RAM để nhân hệ điều hành và driver luôn nằm trên RAM vật lý.",
+      "mechanism": "Ghi DWORD 1 vào HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\DisablePagingExecutive, ngăn Windows đẩy mã kernel và driver ra Pagefile trên ổ đĩa.",
+      "pros": [
+        "Giảm độ trễ gọi hệ thống và loại bỏ các đợt page-fault ổ đĩa từ mã driver khi chơi game",
+        "Tận dụng dung lượng RAM lớn trên máy từ 32 GB trở lên"
+      ],
+      "cons": [
+        "Tăng lượng RAM không phân trang (Non-Paged/Kernel resident) khoảng vài trăm MB",
+        "Cần khởi động lại Windows để áp dụng"
+      ],
+      "impact": "Bị khóa cứng trên máy dưới 32 GB RAM bởi Hardware Guard. An toàn với Anti-Cheat.",
+      "rollback": "Atomic Snapshot khôi phục giá trị DisablePagingExecutive ban đầu về 0 (hoặc xóa khóa)."
+    },
+    "gpu.nv_low_latency_on": {
+      "name": "NVIDIA: Chế độ Low Latency (On / Queue=1)",
+      "desc": "Đặt giới hạn khung hình dựng trước (PRERENDERLIMIT=1) qua NVAPI DRS để giảm độ trễ đầu vào mà vẫn giữ mượt FPS.",
+      "mechanism": "Gọi NVAPI DRS (nvapi64.dll) thiết lập PRERENDERLIMIT (0x007BA09E) trong Base Profile bằng 1, tương đương Low Latency Mode = On trong NVIDIA Control Panel.",
+      "pros": [
+        "Giảm 1–2 khung hình độ trễ hàng đợi render trong các game chưa tích hợp NVIDIA Reflex",
+        "Ổn định FPS tốt hơn mức Ultra ở những tựa game nặng CPU"
+      ],
+      "cons": [
+        "Game đã bật sẵn NVIDIA Reflex sẽ tự ghi đè thiết lập này (không gây xung đột)"
+      ],
+      "impact": "Chỉ áp dụng cho GPU NVIDIA. 100% User-Mode qua NVAPI DRS, an toàn tuyệt đối với Anti-Cheat.",
+      "rollback": "Atomic Snapshot khôi phục giá trị PRERENDERLIMIT cũ hoặc trả về mặc định Predefined của driver."
+    },
+    "gpu.windowed_opt_on": {
+      "name": "Tối ưu Fullscreen & Borderless Presentation",
+      "desc": "Chuẩn hóa các cờ DXGI Flip-Model trong GameConfigStore để giảm độ trễ cửa sổ không viền và Alt-Tab mượt hơn.",
+      "mechanism": "Thiết lập GameDVR_FSEBehaviorMode=2, GameDVR_HonorUserFSEBehaviorMode=1 và GameDVR_DXGIHonorFSEWindowsCompatible=1 trong HKCU\\System\\GameConfigStore.",
+      "pros": [
+        "Giảm độ trễ hiển thị và hiện tượng khựng khung hình khi chơi Borderless Windowed",
+        "Chuyển đổi Alt-Tab nhanh và ít lỗi màn hình đen hơn"
+      ],
+      "cons": [
+        "Một số game DirectX 9 rất cũ có thể cần tắt Fullscreen Optimizations riêng theo file .exe"
+      ],
+      "impact": "Không đụng thư mục game, không tắt Xbox Game Bar và an toàn 100% với mọi Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu tất cả 3 khóa Registry trong GameConfigStore để hoàn tác chính xác."
+    },
+    "gpu.dwm_transparency_off": {
+      "name": "Tắt hiệu ứng trong suốt Windows (DWM)",
+      "desc": "Tắt EnableTransparency của Windows để giảm tải ghép lớp kính mờ DWM trên GPU.",
+      "mechanism": "Đặt EnableTransparency=0 tại HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize để ngừng hiệu ứng Acrylic/Mica của vỏ Windows (Start/Taskbar/Settings).",
+      "pros": [
+        "Giảm nhẹ tải GPU nền của tiến trình dwm.exe, đặc biệt hữu ích trên iGPU hoặc laptop",
+        "Áp dụng tức thì không cần khởi động lại"
+      ],
+      "cons": [
+        "Thanh Taskbar và menu Start của Windows sẽ chuyển sang nền đặc thay vì trong suốt"
+      ],
+      "impact": "Chỉ đổi giao diện vỏ hệ điều hành Windows; không ảnh hưởng game hay Anti-Cheat.",
+      "rollback": "Atomic Snapshot khôi phục giá trị EnableTransparency gốc về 1 ngay lập tức."
+    },
+    "debloat.telemetry_tasks_off": {
+      "name": "Tắt tác vụ lịch Telemetry & CEIP",
+      "desc": "Vô hiệu hóa các Scheduled Tasks thu thập chẩn đoán nền (Compatibility Appraiser, Consolidator, UsbCeip, DiskDiagnostic).",
+      "mechanism": "Dùng Windows Task Scheduler API (Disable-ScheduledTask) tắt 4 tác vụ Telemetry/CEIP đã kiểm chứng nếu chúng tồn tại trên máy, lưu trạng thái ban đầu từng tác vụ vào Atomic Snapshot.",
+      "pros": [
+        "Chặn tiến trình CompatTelRunner.exe đột ngột quét ổ đĩa 100% Disk/CPU giữa lúc đang chơi game",
+        "Áp dụng tức thì không cần khởi động lại"
+      ],
+      "cons": [
+        "Ngừng gửi báo cáo tương thích phần cứng tự động về Microsoft"
+      ],
+      "impact": "Không ảnh hưởng Windows Update, Windows Defender hay Anti-Cheat. Chỉ tắt các tác vụ có sẵn trên hệ thống.",
+      "rollback": "Atomic Snapshot ghi trạng thái bật/tắt gốc của từng Scheduled Task và gọi Enable-ScheduledTask khi hoàn tác."
+    },
+    "debloat.uwp_bg_apps_off": {
+      "name": "Chặn ứng dụng UWP Store chạy ngầm",
+      "desc": "Ngăn các ứng dụng nền Microsoft Store (UWP) tự đánh thức tiêu tốn RAM và CPU khi đang chơi game.",
+      "mechanism": "Đặt GlobalUserDisabled=1 trong BackgroundAccessApplications và Policy LetAppsRunInBackground=2 (Force Deny) tại AppPrivacy cho ứng dụng UWP Store.",
+      "pros": [
+        "Loại bỏ hàng loạt app Store chạy ngầm (Photos, News, Mail, Weather, Copilot Store...) chiếm RAM và wake-lock CPU",
+        "Không ảnh hưởng ứng dụng Win32 (Discord, Steam, trình duyệt) hay driver phần cứng"
+      ],
+      "cons": [
+        "Thông báo nền từ các ứng dụng Microsoft Store (như Mail/Calendar UWP) sẽ tạm ngừng cập nhật khi đóng cửa sổ"
+      ],
+      "impact": "An toàn tuyệt đối với Anti-Cheat, Windows Security, Audio và các ứng dụng Win32.",
+      "rollback": "Atomic Snapshot lưu nguyên trạng 2 khóa Registry để bật lại quyền chạy nền UWP bất cứ lúc nào."
+    },
+    "input.accessibility_hotkeys_off": {
+      "name": "Tắt phím nóng Sticky / Filter / Toggle Keys",
+      "desc": "Tắt hộp thoại bật lên khi nhấn Shift 5 lần hoặc giữ Shift 8 giây để không bị văng cửa sổ game.",
+      "mechanism": "Cập nhật giá trị Flags của StickyKeys ('506'), Keyboard Response ('122') và ToggleKeys ('58') trong HKCU\\Control Panel\\Accessibility để vô hiệu hóa kích hoạt bằng tổ hợp phím nóng.",
+      "pros": [
+        "Không bao giờ bị popup Sticky Keys làm thu nhỏ (minimize) game khi spam Shift/Ctrl trong game FPS",
+        "Áp dụng an toàn cho tài khoản người dùng hiện tại"
+      ],
+      "cons": [
+        "Người dùng có nhu cầu trợ năng bàn phím (Accessibility) sẽ cần bật lại thủ công"
+      ],
+      "impact": "Không ảnh hưởng chức năng bàn phím thông thường hay Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu 3 chuỗi Flags gốc trong nhánh Accessibility để khôi phục 100%."
+    },
+    "input.global_timer_res": {
+      "name": "Bật Global Timer Resolution Requests (Win 11)",
+      "desc": "Đặt GlobalTimerResolutionRequests=1 để yêu cầu 0.5ms Timer Resolution có hiệu lực toàn hệ thống trên Windows 11 22H2+.",
+      "mechanism": "Ghi DWORD 1 vào HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\\GlobalTimerResolutionRequests — cờ kernel chính thức của Microsoft kể từ Windows 11 22H2.",
+      "pros": [
+        "Giúp tính năng 0.5ms Timer Resolution của EXBooster Game Mode thực sự áp dụng đồng bộ sang tiến trình game trên Windows 11",
+        "Giảm dao động sleep/frame-pacing trong các game phụ thuộc bộ đếm hệ thống"
+      ],
+      "cons": [
+        "Tăng nhẹ mức tiêu thụ điện CPU khi có ứng dụng yêu cầu độ phân giải timer cao",
+        "Cần khởi động lại Windows để kernel nạp khóa"
+      ],
+      "impact": "Tầng Expert: 100% User-Mode/Registry chính thống của Microsoft, an toàn với Vanguard/FACEIT/EAC/BattlEye.",
+      "rollback": "Atomic Snapshot xóa hoặc trả GlobalTimerResolutionRequests về đúng trạng thái ban đầu."
+    },
+    "net.delivery_opt_off": {
+      "name": "Tắt Windows Update P2P (Delivery Optimization)",
+      "desc": "Đặt DODownloadMode=0 để Windows Update chỉ tải trực tiếp từ Microsoft, không tự upload ngang hàng gây tăng ping.",
+      "mechanism": "Đặt Policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization\\DODownloadMode=0 (HTTP only, tắt hoàn toàn P2P LAN/Internet).",
+      "pros": [
+        "Ngăn tình trạng băng thông upload bị chiếm ngầm gây ping spike 100–300ms đột ngột trong trận đấu",
+        "Windows Update vẫn tải bản vá bảo mật bình thường từ máy chủ Microsoft"
+      ],
+      "cons": [
+        "Không chia sẻ gói cập nhật Windows qua mạng LAN giữa nhiều máy tính trong cùng nhà"
+      ],
+      "impact": "An toàn 100% với Windows Update, Store và mọi Anti-Cheat; có hiệu lực ngay lập tức.",
+      "rollback": "Atomic Snapshot lưu giá trị DODownloadMode cũ (hoặc xóa policy nếu chưa có)."
+    },
+    "net.rss_enabled": {
+      "name": "Bật Receive Side Scaling (RSS)",
+      "desc": "Đảm bảo *RSS=1 trên card mạng vật lý để phân tải xử lý gói tin đều sang nhiều nhân CPU thay vì dồn vào Core 0.",
+      "mechanism": "Dùng Set-NetAdapterAdvancedProperty bật thuộc tính *RSS=1 trên các card mạng vật lý đang kết nối nếu adapter hỗ trợ đa hàng đợi nhận.",
+      "pros": [
+        "Tránh hiện tượng Core 0 bị nghẽn ngắt mạng khi chơi game kết hợp tải dữ liệu hoặc gọi voice",
+        "Giảm packet jitter và độ trễ DPC mạng trên CPU đa nhân"
+      ],
+      "cons": [
+        "Kết nối mạng sẽ ngắt tạm 1–2 giây khi driver áp dụng lại cấu hình NIC"
+      ],
+      "impact": "Không bật giữa lúc đang trong trận đấu vì mạng reset 1–2 giây. An toàn với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu giá trị *RSS ban đầu trên từng adapter và khôi phục chính xác."
     },
     "ram.trim_enabled": {
       "name": "Bật SSD TRIM tự động",
-      "desc": "Đảm bảo DisableDeleteNotification=0 để Windows gửi lệnh TRIM giữ tốc độ ghi SSD/NVMe."
+      "desc": "Đảm bảo DisableDeleteNotification=0 để Windows gửi lệnh TRIM giữ tốc độ ghi SSD/NVMe.",
+      "mechanism": "Đặt DisableDeleteNotification=0 tại HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem để hệ thống tệp NTFS luôn gửi thông báo TRIM xuống bộ điều khiển SSD/NVMe khi xóa dữ liệu.",
+      "pros": [
+        "Duy trì tốc độ ghi ổn định và giảm hiện tượng khựng tải map/shader trên SSD",
+        "Tăng tuổi thọ chip nhớ NAND nhờ giảm khuếch đại ghi (Write Amplification)"
+      ],
+      "cons": [
+        "Dữ liệu đã xóa trên SSD khó khôi phục hơn bằng phần mềm cứu dữ liệu",
+        "Không có lợi ích trên ổ HDD cơ (đã có Hardware Guard chặn)"
+      ],
+      "impact": "An toàn tuyệt đối cho mọi ổ SSD/NVMe và Anti-Cheat. Tự động khóa nếu máy chỉ có ổ HDD.",
+      "rollback": "Atomic Snapshot lưu giá trị DisableDeleteNotification ban đầu và trả về nguyên trạng."
     },
     "ram.memory_compression_off": {
       "name": "Tắt Memory Compression",
-      "desc": "Giảm tải CPU nén trang nhớ trên máy nhiều RAM (>= 32 GB). Rủi ro: dễ thiếu RAM nếu mở nhiều ứng dụng nặng."
+      "desc": "Giảm tải CPU nén trang nhớ trên máy nhiều RAM (>= 32 GB). Rủi ro: dễ thiếu RAM nếu mở nhiều ứng dụng nặng.",
+      "mechanism": "Gọi Windows MMAgent (Disable-MMAgent -MemoryCompression) để dừng việc kernel dùng CPU nén các trang bộ nhớ ít dùng trong tiến trình System/MemCompression.",
+      "pros": [
+        "Giảm các đợt tăng đột biến CPU và độ trễ giải nén trang nhớ khi game cần truy cập RAM nhanh",
+        "Hữu ích trên máy có dư dả RAM vật lý (>= 32 GB)"
+      ],
+      "cons": [
+        "Tăng lượng RAM vật lý tiêu thụ, dễ chạm Pagefile sớm hơn nếu mở nhiều trình duyệt/app",
+        "Cần khởi động lại Windows để áp dụng đầy đủ"
+      ],
+      "impact": "Bị khóa bởi Hardware Guard trên máy dưới 32 GB RAM. Không ảnh hưởng Anti-Cheat nhưng cần đảm bảo Pagefile vẫn được bật.",
+      "rollback": "Atomic Snapshot ghi lại trạng thái MMAgent gốc và gọi Enable-MMAgent -MemoryCompression khi hoàn tác."
     },
     "ram.sysmain_manual": {
       "name": "Chuyển SysMain về Thủ công",
-      "desc": "Giảm đọc ghi nền trên SSD bằng cách đặt dịch vụ SysMain thành Manual (Start=3). Cần khởi động lại."
+      "desc": "Giảm đọc ghi nền trên SSD bằng cách đặt dịch vụ SysMain thành Manual (Start=3). Cần khởi động lại.",
+      "mechanism": "Đổi giá trị Start của dịch vụ SysMain (Superfetch cũ) từ Automatic (2) sang Manual (3) trong HKLM\\SYSTEM\\CurrentControlSet\\Services\\SysMain, hạn chế đọc trước dữ liệu ngầm trên SSD/NVMe nhanh.",
+      "pros": [
+        "Giảm hoạt động đọc/ghi nền bất chợt của ổ đĩa khi đang chơi game",
+        "Giải phóng một phần bộ nhớ cache tải trước không cần thiết"
+      ],
+      "cons": [
+        "Lần mở đầu tiên của một số ứng dụng văn phòng lớn có thể chậm hơn chút ít",
+        "Làm chậm rõ rệt máy có ổ HDD cơ (đã chặn bằng Hardware Guard)"
+      ],
+      "impact": "Tự động chặn nếu phát hiện ổ HDD cơ. Không đụng tới Windows Security, Audio hay Anti-Cheat; cần khởi động lại.",
+      "rollback": "Atomic Snapshot khôi phục chính xác giá trị DWORD Start ban đầu của dịch vụ SysMain."
     },
     "gpu.game_mode_on": {
       "name": "Bật Windows Game Mode",
-      "desc": "Kích hoạt Game Mode gốc của Windows để ưu tiên tài nguyên GPU/CPU khi chơi game."
+      "desc": "Kích hoạt Game Mode gốc của Windows để ưu tiên tài nguyên GPU/CPU khi chơi game.",
+      "mechanism": "Đặt AutoGameModeEnabled=1 và AllowAutoGameMode=1 trong HKCU\\Software\\Microsoft\\GameBar để kích hoạt bộ ưu tiên Game Mode chính thống của Windows 10/11.",
+      "pros": [
+        "Ngăn Windows Update tự cài driver và hạn chế thông báo nền khi đang chơi game",
+        "Ổn định 1% Low FPS và phối hợp chuẩn với lịch trình nhân AMD X3D / Intel Hybrid"
+      ],
+      "cons": [
+        "Một số ứng dụng ghi màn hình/stream chạy nền không cấu hình đúng có thể bị giảm nhẹ ưu tiên"
+      ],
+      "impact": "Tính năng chuẩn của Microsoft, an toàn 100% với mọi Anti-Cheat và cực kỳ quan trọng trên CPU AMD Ryzen 7000/9000 X3D.",
+      "rollback": "Atomic Snapshot lưu hai khóa Registry AutoGameModeEnabled và AllowAutoGameMode để hoàn trả chính xác."
     },
     "gpu.hags_on": {
       "name": "Bật Hardware-Accelerated GPU Scheduling",
-      "desc": "Cho phép GPU tự lập lịch hàng đợi khung hình, giảm độ trễ render trên Win 10/11. Cần khởi động lại."
+      "desc": "Cho phép GPU tự lập lịch hàng đợi khung hình, giảm độ trễ render trên Win 10/11. Cần khởi động lại.",
+      "mechanism": "Đặt HwSchMode=2 tại HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers để giao quyền lập lịch bộ nhớ video và hàng đợi khung hình trực tiếp cho bộ xử lý trên GPU (WDDM 2.7+).",
+      "pros": [
+        "Giảm nhẹ độ trễ render và giảm tải điều phối trên CPU",
+        "Điều kiện bắt buộc để bật DLSS 3/4 Frame Generation trên GPU NVIDIA RTX 40/50"
+      ],
+      "cons": [
+        "Một số phần mềm stream (OBS) hoặc game cũ có thể gặp giật khung hình khi GPU tải 99%",
+        "Cần khởi động lại Windows để áp dụng"
+      ],
+      "impact": "Yêu cầu GPU rời NVIDIA hoặc AMD hỗ trợ WDDM 2.7+. Không đưa vào Smart Boost tự động vì tùy từng cấu hình stream; an toàn với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu giá trị HwSchMode gốc và hoàn trả nguyên trạng (sau đó khởi động lại)."
     },
     "gpu.nv_max_performance": {
       "name": "NVIDIA: Ưu tiên hiệu năng tối đa",
-      "desc": "Đặt Power Management Mode (Base Profile) sang Prefer Maximum Performance qua NVAPI DRS. Chỉ Smart Boost trên Desktop."
+      "desc": "Đặt Power Management Mode (Base Profile) sang Prefer Maximum Performance qua NVAPI DRS. Chỉ Smart Boost trên Desktop.",
+      "mechanism": "Gọi trực tiếp NVAPI DRS (nvapi64.dll) chỉnh thuộc tính PREFERRED_PSTATE (0x1057EB71) trong Base Profile sang PREFER_MAX (0x1), tương đương mục Power management mode trong NVIDIA Control Panel.",
+      "pros": [
+        "Ngăn GPU NVIDIA hạ xung xuống P-state thấp trong các game eSports nhẹ (CS2, Valorant, LoL)",
+        "Loại bỏ micro-stutter do độ trễ tăng xung GPU khi giao tranh"
+      ],
+      "cons": [
+        "GPU chạy ở mức xung và điện năng nghỉ cao hơn, tăng nhẹ nhiệt độ và tiếng quạt",
+        "Hao pin mạnh nếu dùng trên Laptop (Smart Boost tự động bỏ qua trên Laptop)"
+      ],
+      "impact": "Chỉ khả dụng trên máy có GPU NVIDIA cài driver chính thống. 100% User-Mode qua NVAPI, an toàn tuyệt đối với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu giá trị DRS gốc (hoặc xóa override về Predefined của driver) qua NVAPI DRS."
     },
     "gpu.nv_shader_cache": {
       "name": "NVIDIA: Shader Cache không giới hạn",
-      "desc": "Đặt kích thước Shader Disk Cache sang Unlimited qua NVAPI DRS để giảm giật khi biên dịch shader."
+      "desc": "Đặt kích thước Shader Disk Cache sang Unlimited qua NVAPI DRS để giảm giật khi biên dịch shader.",
+      "mechanism": "Sử dụng NVAPI DRS đặt PS_SHADERDISKCACHE_MAX_SIZE (0x00AC8497) trong Base Profile sang 0xFFFFFFFF (Unlimited), cho phép driver lưu trữ nhiều shader đã biên dịch hơn trên ổ đĩa.",
+      "pros": [
+        "Giảm rõ rệt hiện tượng khựng hình (shader compilation stutter) khi chơi nhiều tựa game nặng",
+        "Không bị driver xóa sớm shader cache của game cũ khi chuyển qua lại giữa nhiều game"
+      ],
+      "cons": [
+        "Chiếm thêm vài GB dung lượng ổ C (có thể dọn bất cứ lúc nào trong mục Dọn rác)"
+      ],
+      "impact": "Chỉ áp dụng cho GPU NVIDIA. Hoàn toàn không chạm vào thư mục game và an toàn 100% với Anti-Cheat.",
+      "rollback": "Atomic Snapshot khôi phục đúng giới hạn dung lượng Shader Cache trước đó qua NVAPI DRS."
     },
     "gpu.amd_chill_off": {
       "name": "AMD: Tắt Radeon Chill",
-      "desc": "Tắt giới hạn FPS thích ứng qua ADLX để giữ tốc độ khung hình tối đa trên Desktop."
+      "desc": "Tắt giới hạn FPS thích ứng qua ADLX để giữ tốc độ khung hình tối đa trên Desktop.",
+      "mechanism": "Gọi thư viện chính thống AMD ADLX (amdadlx64.dll) thông qua giao diện IADLX3DChill::SetEnabled(false) để tắt chế độ hạ FPS tự động khi ít di chuyển chuột.",
+      "pros": [
+        "Giữ tốc độ khung hình và độ trễ đầu vào nhất quán, không bị tụt FPS đột ngột khi đứng im ngắm bắn",
+        "Có hiệu lực ngay lập tức không cần khởi động lại"
+      ],
+      "cons": [
+        "GPU AMD tiêu thụ nhiều điện và tỏa nhiệt hơn trong các cảnh tĩnh"
+      ],
+      "impact": "Chỉ hoạt động khi máy có GPU AMD hỗ trợ ADLX; Smart Boost chỉ tự bật trên Desktop. An toàn 100% với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu trạng thái Radeon Chill gốc và gọi lại IADLX3DChill::SetEnabled về đúng giá trị cũ."
     },
     "gpu.mpo_off": {
       "name": "Tắt Multi-Plane Overlay (MPO)",
-      "desc": "Khắc phục nháy hình hoặc giật ở chế độ cửa sổ/borderless trên một số driver. Rủi ro: có thể tăng nhẹ độ trễ hiển thị."
+      "desc": "Khắc phục nháy hình hoặc giật ở chế độ cửa sổ/borderless trên một số driver. Rủi ro: có thể tăng nhẹ độ trễ hiển thị.",
+      "mechanism": "Đặt OverlayTestMode=5 tại HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm để tắt cơ chế ghép lớp phần cứng Multi-Plane Overlay của Desktop Window Manager.",
+      "pros": [
+        "Xử lý hiệu quả lỗi nháy màn hình đen, khựng video phụ hoặc xung đột đa màn hình ở chế độ Borderless",
+        "Giải pháp chính thức được NVIDIA/AMD khuyến nghị khi gặp lỗi driver MPO"
+      ],
+      "cons": [
+        "Có thể tăng nhẹ độ trễ hiển thị và làm giảm hiệu quả tối ưu Windowed/VRR ở một số game DX12",
+        "Cần khởi động lại Windows để DWM áp dụng"
+      ],
+      "impact": "Chỉ nên bật nếu bạn gặp hiện tượng nháy/giật màn hình khi chạy game borderless hoặc đa màn hình. An toàn với Anti-Cheat.",
+      "rollback": "Atomic Snapshot xóa hoặc hoàn trả giá trị OverlayTestMode gốc trong nhánh Dwm."
     },
     "gpu.msi_mode": {
       "name": "Bật MSI Mode cho GPU",
-      "desc": "Chuyển ngắt PCIe của GPU sang Message Signaled Interrupts để giảm độ trễ DPC. Rủi ro: phần cứng không tương thích có thể lỗi boot."
+      "desc": "Chuyển ngắt PCIe của GPU sang Message Signaled Interrupts để giảm độ trễ DPC. Rủi ro: phần cứng không tương thích có thể lỗi boot.",
+      "mechanism": "Quét nhánh Enum\\PCI cho các thiết bị thuộc lớp Display và đặt MSISupported=1 trong MessageSignaledInterruptProperties, chuyển từ ngắt dòng truyền thống (IRQ chia sẻ) sang ngắt tin nhắn PCIe độc lập.",
+      "pros": [
+        "Giảm xung đột chia sẻ ngắt IRQ và hạ độ trễ DPC (Deferred Procedure Call)",
+        "Ổn định frame-pacing trên các hệ thống GPU cũ vốn chưa bật MSI mặc định"
+      ],
+      "cons": [
+        "GPU hiện đại (RTX 20/30/40/50, RX 6000/7000) đa phần đã bật sẵn MSI",
+        "Phần cứng PCIe/BIOS quá cũ không hỗ trợ MSI có thể gặp màn hình xanh khi khởi động"
+      ],
+      "impact": "Tác động trực tiếp nhánh Enum\\PCI lớp Display; cần khởi động lại. Không ảnh hưởng Anti-Cheat, khuyến nghị kiểm tra trước khi dùng trên máy đời rất cũ.",
+      "rollback": "Atomic Snapshot lưu từng khóa MSISupported gốc của từng thiết bị Display và khôi phục chính xác."
     },
     "debloat.telemetry_min": {
       "name": "Giảm Telemetry về mức tối thiểu",
-      "desc": "Đặt AllowTelemetry=1 theo chính sách Windows để giảm tiến trình thu thập dữ liệu nền."
+      "desc": "Đặt AllowTelemetry=1 theo chính sách Windows để giảm tiến trình thu thập dữ liệu nền.",
+      "mechanism": "Thiết lập Group Policy HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection\\AllowTelemetry=1 (mức Basic/Required) để cắt giảm dữ liệu chẩn đoán gửi nền.",
+      "pros": [
+        "Giảm tần suất hoạt động nền của tiến trình thu thập chẩn đoán Windows",
+        "Bảo vệ quyền riêng tư mà không phá vỡ Windows Update hay Store"
+      ],
+      "cons": [
+        "Một số tính năng Windows Insider hoặc chẩn đoán lỗi gửi về Microsoft sẽ hạn chế"
+      ],
+      "impact": "Hoàn toàn an toàn với Windows Defender, Windows Update, Xbox/Store và mọi hệ thống Anti-Cheat.",
+      "rollback": "Atomic Snapshot khôi phục giá trị AllowTelemetry gốc hoặc xóa khóa policy nếu trước đó chưa tồn tại."
     },
     "debloat.consumer_off": {
       "name": "Tắt Widgets & Gợi ý Windows",
-      "desc": "Tắt News and Interests, Consumer Features và đề xuất ứng dụng Start/Lock Screen."
+      "desc": "Tắt News and Interests, Consumer Features và đề xuất ứng dụng Start/Lock Screen.",
+      "mechanism": "Áp dụng các Group Policy chính thống: AllowNewsAndInterests=0, DisableWindowsConsumerFeatures=1 và tắt các cờ gợi ý quảng cáo trong ContentDeliveryManager.",
+      "pros": [
+        "Loại bỏ tiến trình Widgets WebView2 chạy ngầm chiếm RAM và băng thông mạng",
+        "Ngăn Windows tự tải về các ứng dụng quảng cáo rác khi cập nhật"
+      ],
+      "cons": [
+        "Ẩn bảng Widgets thời tiết/tin tức trên thanh Taskbar",
+        "Không hiển thị mẹo sử dụng và đề xuất ứng dụng trong Start Menu"
+      ],
+      "impact": "Không ảnh hưởng Microsoft Store, Windows Update hay Anti-Cheat. An toàn 100% cho cả Desktop và Laptop.",
+      "rollback": "Atomic Snapshot lưu tất cả 5 khóa Registry liên quan và trả về nguyên trạng ban đầu."
     },
     "debloat.gamebar_dvr_off": {
       "name": "Tắt Xbox Game Bar & Game DVR",
-      "desc": "Tắt ghi nền Game DVR giúp giảm overhead GPU/RAM (sẽ tắt cả overlay Xbox Game Bar)."
+      "desc": "Tắt ghi nền Game DVR giúp giảm overhead GPU/RAM (sẽ tắt cả overlay Xbox Game Bar).",
+      "mechanism": "Đặt GameDVR_Enabled=0 trong HKCU\\System\\GameConfigStore và Policy AllowGameDVR=0 trong HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR để chặn bộ mã hóa quay nền.",
+      "pros": [
+        "Giải phóng bộ mã hóa video GPU (NVENC/AMF) và giảm overhead RAM/CPU khi chơi game",
+        "Tránh sụt FPS đột ngột do tính năng tự quay lại 30 giây gần nhất chạy ngầm"
+      ],
+      "cons": [
+        "Mất overlay Xbox Game Bar (Win+G) và phím tắt chụp/quay màn hình của Windows",
+        "Trên CPU AMD Multi-CCD X3D (7950X3D/9950X3D), tắt Game Bar có thể ảnh hưởng cơ chế nhận diện game để park CCD"
+      ],
+      "impact": "Không đưa vào Smart Boost tự động để tránh ảnh hưởng người dùng Xbox Party/AMD Multi-CCD X3D. An toàn với Anti-Cheat.",
+      "rollback": "Atomic Snapshot hoàn trả chính xác cả hai khóa GameDVR_Enabled và AllowGameDVR."
     },
     "debloat.services_deep": {
       "name": "Tắt sâu dịch vụ nền ít dùng",
-      "desc": "Vô hiệu hóa Fax, MapsBroker, RetailDemo, RemoteRegistry, DiagTrack, dmwappushservice, WMPNetworkSvc. Không chạm Audio, Wi-Fi, Bluetooth hay Anti-Cheat."
+      "desc": "Vô hiệu hóa Fax, MapsBroker, RetailDemo, RemoteRegistry, DiagTrack, dmwappushservice, WMPNetworkSvc. Không chạm Audio, Wi-Fi, Bluetooth hay Anti-Cheat.",
+      "mechanism": "Đổi giá trị Registry Start=4 (Disabled) chỉ cho các dịch vụ tồn tại trong danh sách an toàn (Fax, MapsBroker, RetailDemo, RemoteRegistry, DiagTrack, dmwappushservice, WMPNetworkSvc), có vòng kiểm tra chặn cứng mọi dịch vụ trong PROTECTED_SERVICES.",
+      "pros": [
+        "Cắt giảm số tiến trình dịch vụ nền chạy thường trực từ lúc khởi động",
+        "Giảm nhiễu CPU/I/O nền mà vẫn giữ nguyên Audio, Wi-Fi, Bluetooth, Printer và Defender"
+      ],
+      "cons": [
+        "Các tính năng Fax, bản đồ ngoại tuyến Windows Maps và chia sẻ Windows Media Player sẽ ngừng hoạt động",
+        "Cần khởi động lại Windows để các dịch vụ đang chạy dừng hẳn"
+      ],
+      "impact": "Tuyệt đối không động vào Windows Defender, Audio, Bluetooth, Wi-Fi, Printer hay bất kỳ dịch vụ Anti-Cheat nào.",
+      "rollback": "Atomic Snapshot lưu riêng từng khóa Start gốc của từng dịch vụ đã sửa để khôi phục 100%."
     },
     "input.mouse_accel_off": {
       "name": "Tắt gia tốc chuột (1:1)",
-      "desc": "Tắt Enhance Pointer Precision để chuột di chuyển tuyến tính 1:1. Cần đăng xuất hoặc khởi động lại."
+      "desc": "Tắt Enhance Pointer Precision để chuột di chuyển tuyến tính 1:1. Cần đăng xuất hoặc khởi động lại.",
+      "mechanism": "Đặt MouseSpeed='0', MouseThreshold1='0' và MouseThreshold2='0' trong HKCU\\Control Panel\\Mouse để vô hiệu hóa đường cong gia tốc chuột phần mềm của Windows.",
+      "pros": [
+        "Chuột di chuyển chính xác tỷ lệ 1:1 theo tốc độ tay, xây dựng trí nhớ cơ bắp (muscle memory) chuẩn trong game FPS",
+        "Nhất quán giữa màn hình desktop và các game không hỗ trợ Raw Input"
+      ],
+      "cons": [
+        "Người mới tắt lần đầu có thể thấy con trỏ chuột trên desktop cảm giác hơi khác trong vài giờ đầu",
+        "Cần đăng xuất hoặc khởi động lại để bộ thông số chuột nạp đồng bộ"
+      ],
+      "impact": "Chỉ tác động cấu hình con trỏ của người dùng hiện tại. Hoàn toàn không ảnh hưởng driver chuột hay Anti-Cheat.",
+      "rollback": "Atomic Snapshot khôi phục 3 chuỗi gốc MouseSpeed, MouseThreshold1 và MouseThreshold2."
     },
     "input.usb_suspend_off": {
       "name": "Tắt USB Selective Suspend",
-      "desc": "Ngăn Windows tự ngắt nguồn cổng USB (chuột/tai nghe/tay cầm) khi cắm điện."
+      "desc": "Ngăn Windows tự ngắt nguồn cổng USB (chuột/tai nghe/tay cầm) khi cắm điện.",
+      "mechanism": "Đặt cài đặt PowerCfg USBSELECTIVESUSPEND (48e6b7a6-50f5-4782-a5d4-53bb8f07e226) trong nhóm SUB_USB về 0 (Disabled) khi cắm điện AC (và DC trên Desktop; Laptop giữ nguyên giá trị pin DC).",
+      "pros": [
+        "Loại bỏ hiện tượng chuột, bàn phím, tay cầm hoặc DAC/tai nghe USB bị khựng mất tín hiệu 0.5–1 giây",
+        "Ổn định tần số polling cao (1000Hz–8000Hz) cho chuột gaming"
+      ],
+      "cons": [
+        "Tăng cực nhẹ điện năng tiêu thụ của bộ điều khiển USB khi cắm nguồn"
+      ],
+      "impact": "Trên Laptop khi rút sạc chạy pin, cấu hình DC gốc vẫn được giữ nguyên. An toàn 100% với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu cặp chỉ số AC/DC gốc của USBSELECTIVESUSPEND và hoàn trả ngay qua PowerCfg."
     },
     "input.bcd_dynamic_tick": {
       "name": "BCD: Tắt Dynamic Tick",
-      "desc": "Đặt disabledynamictick=yes để giữ nhịp timer ổn định. Rủi ro: tốn pin hơn và có thể gây lỗi trên một số bo mạch chủ."
+      "desc": "Đặt disabledynamictick=yes để giữ nhịp timer ổn định. Rủi ro: tốn pin hơn và có thể gây lỗi trên một số bo mạch chủ.",
+      "mechanism": "Chạy bcdedit /set {current} disabledynamictick yes để tắt tính năng Windows tự ngắt nhịp xung clock hệ thống khi CPU rảnh.",
+      "pros": [
+        "Giảm dao động độ trễ bộ đếm thời gian hệ thống (timer jitter) trên một số cấu hình phần cứng",
+        "Hữu ích khi chẩn đoán độ trễ DPC bất thường"
+      ],
+      "cons": [
+        "Tăng tiêu thụ điện ở chế độ nghỉ, không phù hợp dùng pin Laptop",
+        "Một số máy ảo/bo mạch chủ hiện đại có thể tăng nhẹ độ trễ hoặc không có lợi ích rõ rệt"
+      ],
+      "impact": "Tác động cấu hình khởi động BCD của Windows và yêu cầu khởi động lại. Không ảnh hưởng Anti-Cheat (Vanguard/FACEIT chấp nhận BCD hợp lệ không bật testsigning).",
+      "rollback": "Atomic Snapshot lưu giá trị disabledynamictick cũ hoặc gọi bcdedit /deletevalue {current} disabledynamictick."
     },
     "input.bcd_platform_tick": {
       "name": "BCD: Bật Platform Tick",
-      "desc": "Ép dùng bộ đếm phần cứng (useplatformtick=yes). Rủi ro: có thể giảm hiệu năng hoặc lỗi boot trên cấu hình không hỗ trợ."
+      "desc": "Ép dùng bộ đếm phần cứng (useplatformtick=yes). Rủi ro: có thể giảm hiệu năng hoặc lỗi boot trên cấu hình không hỗ trợ.",
+      "mechanism": "Chạy bcdedit /set {current} useplatformtick yes để buộc Windows sử dụng bộ đếm nền tảng phần cứng thay cho bộ đếm tổng hợp (synthetic timer).",
+      "pros": [
+        "Có thể giảm sai lệch xung nhịp đồng hồ trên một số mainboard bị lỗi TSC/synthetic timer"
+      ],
+      "cons": [
+        "Trên nhiều CPU hiện đại (Intel Gen 12+/Ryzen 5000+), có thể làm tăng chi phí gọi hàm thời gian và giảm nhẹ FPS",
+        "Bắt buộc khởi động lại và có rủi ro mất ổn định trên bo mạch chủ không tương thích"
+      ],
+      "impact": "Bị chặn trên Laptop bởi Hardware Guard. Khuyến nghị đo benchmark trước–sau và hoàn tác ngay nếu không thấy cải thiện.",
+      "rollback": "Atomic Snapshot khôi phục giá trị useplatformtick trước đó hoặc xóa hẳn khỏi BCD bằng /deletevalue."
     },
     "input.msi_usb_audio": {
       "name": "Bật MSI Mode cho USB & Audio",
-      "desc": "Kích hoạt MSI cho thiết bị PCI lớp USB và MEDIA để giảm độ trễ ngắt ngoại vi. Rủi ro: có thể gây mất tiếng/USB nếu phần cứng không hỗ trợ."
+      "desc": "Kích hoạt MSI cho thiết bị PCI lớp USB và MEDIA để giảm độ trễ ngắt ngoại vi. Rủi ro: có thể gây mất tiếng/USB nếu phần cứng không hỗ trợ.",
+      "mechanism": "Quét nhánh Enum\\PCI lọc thiết bị lớp USB và MEDIA, đặt MSISupported=1 để bộ điều khiển USB/Audio dùng ngắt tin nhắn PCIe thay cho ngắt IRQ chia sẻ truyền thống.",
+      "pros": [
+        "Giảm độ trễ xử lý ngắt đầu vào (chuột/bàn phím USB) và hạn chế tiếng nổ lách tách (audio DPC crackle)",
+        "Tách biệt luồng ngắt ngoại vi khỏi các thiết bị PCIe khác"
+      ],
+      "cons": [
+        "Một số card âm thanh hoặc bộ điều khiển USB đời cũ không hỗ trợ MSI có thể bị mất âm thanh hoặc lỗi nhận cổng USB",
+        "Cần khởi động lại Windows để driver nạp chế độ ngắt mới"
+      ],
+      "impact": "Chế độ Expert yêu cầu xác nhận. Nếu sau khi khởi động lại mất âm thanh/USB, chỉ cần vào Trung tâm Khôi phục để hoàn tác 1 bấm.",
+      "rollback": "Atomic Snapshot lưu trạng thái MSISupported ban đầu của từng thiết bị USB/MEDIA để trả về nguyên bản."
     },
     "net.throttling_off": {
       "name": "Tắt Network Throttling Index",
-      "desc": "Đặt NetworkThrottlingIndex=0xFFFFFFFF để Windows không giới hạn gói tin mạng khi có tác vụ đa phương tiện."
+      "desc": "Đặt NetworkThrottlingIndex=0xFFFFFFFF để Windows không giới hạn gói tin mạng khi có tác vụ đa phương tiện.",
+      "mechanism": "Ghi giá trị DWORD 0xFFFFFFFF vào HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\NetworkThrottlingIndex, gỡ bỏ giới hạn mặc định 10 gói/ms của NDIS khi đang phát âm thanh/video.",
+      "pros": [
+        "Loại bỏ nghẽn băng thông và tăng ping khi vừa chơi game vừa nghe nhạc/gọi Discord/xem video",
+        "Giảm jitter mạng trên các kết nối tốc độ cao"
+      ],
+      "cons": [
+        "Tăng cực nhẹ tải xử lý gói tin mạng của CPU khi lưu lượng mạng rất lớn"
+      ],
+      "impact": "An toàn 100% cho mọi loại card mạng (Ethernet và Wi-Fi) và mọi Anti-Cheat. Không làm ngắt kết nối mạng.",
+      "rollback": "Atomic Snapshot khôi phục chính xác giá trị NetworkThrottlingIndex gốc (mặc định Windows là 10)."
     },
     "net.nic_power_off": {
       "name": "Tắt tiết kiệm điện card mạng (EEE)",
-      "desc": "Tắt EEE/Green Ethernet/Power Saving trên adapter vật lý đang kết nối. Lưu ý: mạng sẽ ngắt 1–2 giây khi áp dụng."
+      "desc": "Tắt EEE/Green Ethernet/Power Saving trên adapter vật lý đang kết nối. Lưu ý: mạng sẽ ngắt 1–2 giây khi áp dụng.",
+      "mechanism": "Dùng Set-NetAdapterAdvancedProperty tắt các thuộc tính tiết kiệm điện (*EEE, EnableGreenEthernet, GreenEthernet, PowerSavingMode, *SelectiveSuspend = 0) chỉ trên những keyword mà card mạng vật lý thực sự hỗ trợ.",
+      "pros": [
+        "Loại bỏ độ trễ đánh thức cổng Ethernet/Wi-Fi gây ping spike và mất gói đột ngột",
+        "Ổn định kết nối trong suốt phiên chơi game dài"
+      ],
+      "cons": [
+        "Kết nối mạng sẽ ngắt tạm thời khoảng 1–2 giây khi driver khởi động lại adapter",
+        "Tăng rất nhẹ điện năng tiêu thụ của chip mạng"
+      ],
+      "impact": "Không nên bật giữa lúc đang trong trận đấu vì mạng sẽ reset 1–2 giây. An toàn với Anti-Cheat và bỏ qua êm ái các thuộc tính card mạng không có.",
+      "rollback": "Atomic Snapshot lưu giá trị cũ của từng thuộc tính NIC trên từng adapter và khôi phục qua Set-NetAdapterAdvancedProperty."
     },
     "net.tcp_nodelay": {
       "name": "Bật TCPNoDelay & TcpAckFrequency",
-      "desc": "Gửi gói TCP ngay lập tức (tắt thuật toán Nagle) trên các giao diện mạng. Cần khởi động lại."
+      "desc": "Gửi gói TCP ngay lập tức (tắt thuật toán Nagle) trên các giao diện mạng. Cần khởi động lại.",
+      "mechanism": "Đặt TcpAckFrequency=1 và TCPNoDelay=1 trên các giao diện trong HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces để gửi gói TCP ACK và dữ liệu ngay lập tức thay vì gom chờ.",
+      "pros": [
+        "Giảm độ trễ phản hồi trong các tựa game MMO/MOBA hoặc máy chủ dùng giao thức TCP",
+        "Hạn chế độ trễ gom gói lên tới 200ms của thuật toán Nagle"
+      ],
+      "cons": [
+        "Tăng nhẹ lượng gói tin nhỏ trên mạng nội bộ khi truyền tệp TCP",
+        "Không tác động đến game thuần UDP; cần khởi động lại để ngăn xếp TCP/IP nạp cấu hình"
+      ],
+      "impact": "An toàn cho mọi trình duyệt, game và Anti-Cheat. Không ảnh hưởng cấu hình IP hay Wi-Fi.",
+      "rollback": "Atomic Snapshot lưu nguyên cặp TcpAckFrequency và TCPNoDelay của từng interface để hoàn tác hoàn toàn."
     },
     "net.dns_fast": {
       "name": "Đổi sang DNS tốc độ cao",
-      "desc": "Áp dụng cặp DNS đã chọn (Cloudflare/Google/NextDNS) cho các card mạng vật lý đang bật."
+      "desc": "Áp dụng cặp DNS đã chọn (Cloudflare/Google/NextDNS) cho các card mạng vật lý đang bật.",
+      "mechanism": "Gọi Set-DnsClientServerAddress gán cặp máy chủ DNS tốc độ cao (1.1.1.1 / 8.8.8.8 / NextDNS) cho các card mạng vật lý đang kết nối, thay vì dùng DNS chậm của nhà mạng.",
+      "pros": [
+        "Tăng tốc phân giải tên miền khi đăng nhập launcher, tải bản vá và kết nối máy chủ matchmaking",
+        "Giảm lỗi không vào được sảnh game do DNS ISP bị nghẽn"
+      ],
+      "cons": [
+        "Không làm giảm trực tiếp ping trong trận (khi đã kết nối thẳng IP máy chủ game)",
+        "Có thể bỏ qua máy chủ DNS nội bộ nếu máy đang dùng mạng công ty/VPN doanh nghiệp"
+      ],
+      "impact": "Hỗ trợ đo ping trực tiếp tới từng DNS trước khi chọn. An toàn 100% với Anti-Cheat.",
+      "rollback": "Atomic Snapshot lưu danh sách DNS tĩnh cũ (hoặc trạng thái DHCP tự động) và gọi ResetServerAddresses/gán lại nguyên bản."
     },
     "net.nic_buffers": {
       "name": "Tối ưu Interrupt Moderation & Buffers",
-      "desc": "Tắt Interrupt Moderation và tăng Receive/Transmit Buffers lên tối đa. Rủi ro: tăng nhẹ CPU mạng và ngắt mạng 1–2 giây khi áp dụng."
+      "desc": "Tắt Interrupt Moderation và tăng Receive/Transmit Buffers lên tối đa. Rủi ro: tăng nhẹ CPU mạng và ngắt mạng 1–2 giây khi áp dụng.",
+      "mechanism": "Dùng Set-NetAdapterAdvancedProperty đặt *InterruptModeration=0 để xử lý ngắt gói tin tức thì và nâng *ReceiveBuffers/*TransmitBuffers lên giá trị cực đại mà driver NIC cho phép.",
+      "pros": [
+        "Hạ thấp nhất độ trễ xử lý gói tin ngay tại tầng driver card mạng",
+        "Giảm rớt gói (packet drop) khi lưu lượng mạng tăng đột biến"
+      ],
+      "cons": [
+        "Tăng tải CPU và số lượng ngắt mạng trên hệ thống CPU yếu khi tải băng thông lớn",
+        "Ngắt kết nối mạng 1–2 giây khi driver áp dụng lại cấu hình"
+      ],
+      "impact": "Chế độ Expert: tránh áp dụng khi đang trong trận. Nếu gặp tăng tải CPU khi tải file nặng, hãy hoàn tác về mặc định.",
+      "rollback": "Atomic Snapshot lưu chính xác giá trị *InterruptModeration, *ReceiveBuffers và *TransmitBuffers cũ để khôi phục."
     }
   }
 }

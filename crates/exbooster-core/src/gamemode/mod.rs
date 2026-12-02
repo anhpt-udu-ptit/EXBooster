@@ -24,13 +24,51 @@ pub const BUILTIN_GAMES: &[&str] = &[
     "cyberpunk2077.exe",
 ];
 
+pub const PROTECTED_SUSPEND_EXES: &[&str] = &[
+    "system",
+    "idle",
+    "smss.exe",
+    "csrss.exe",
+    "wininit.exe",
+    "winlogon.exe",
+    "services.exe",
+    "lsass.exe",
+    "svchost.exe",
+    "dwm.exe",
+    "explorer.exe",
+    "audiodg.exe",
+    "spoolsv.exe",
+    "msmpeng.exe",
+    "nissrv.exe",
+    "securityhealthservice.exe",
+    "securityhealthsystray.exe",
+    "vgc.exe",
+    "vgtray.exe",
+    "easyanticheat.exe",
+    "easyanticheat_eos.exe",
+    "beservice.exe",
+    "bedaisy.sys",
+    "faceitservice.exe",
+    "steamservice.exe",
+];
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SuspendedProc {
+    pub pid: u32,
+    pub name: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GameModeState {
     pub game: String,
     pub pid: u32,
     pub original_power: String,
+    #[serde(default)]
     pub suspended: Vec<u32>,
+    #[serde(default)]
+    pub suspended_procs: Vec<SuspendedProc>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -66,16 +104,42 @@ fn is_game_exe(name: &str, settings: &Settings) -> bool {
             .any(|g| g.eq_ignore_ascii_case(name))
 }
 
-fn is_suspend_exe(name: &str, settings: &Settings) -> bool {
-    settings
-        .suspend_exes
+fn is_protected_process(name: &str) -> bool {
+    PROTECTED_SUSPEND_EXES
         .iter()
-        .any(|s| s.eq_ignore_ascii_case(name))
+        .any(|p| p.eq_ignore_ascii_case(name))
+        || crate::tweaks::startup::protected_process_reason(1, name, None).is_some()
 }
 
-fn revert_state(os: &dyn OsContext, state: &GameModeState, state_path: &Path) {
-    for &pid in &state.suspended {
-        let _ = os.resume_process(pid);
+fn is_suspend_exe(name: &str, settings: &Settings) -> bool {
+    !is_protected_process(name)
+        && settings
+            .suspend_exes
+            .iter()
+            .any(|s| s.eq_ignore_ascii_case(name))
+}
+
+fn revert_state(os: &dyn OsContext, state: &GameModeState, state_path: &Path, verify_names: bool) {
+    if !state.suspended_procs.is_empty() {
+        if verify_names {
+            let running = os.list_processes().unwrap_or_default();
+            for sp in &state.suspended_procs {
+                if running
+                    .iter()
+                    .any(|p| p.pid == sp.pid && p.name.eq_ignore_ascii_case(&sp.name))
+                {
+                    let _ = os.resume_process(sp.pid);
+                }
+            }
+        } else {
+            for sp in &state.suspended_procs {
+                let _ = os.resume_process(sp.pid);
+            }
+        }
+    } else {
+        for &pid in &state.suspended {
+            let _ = os.resume_process(pid);
+        }
     }
     if !state.original_power.is_empty() {
         let _ = os.power_set_active(&state.original_power);
@@ -90,7 +154,7 @@ pub fn recover(os: &dyn OsContext, state_path: &Path) -> Result<()> {
     }
     let bytes = fs::read(state_path)?;
     if let Ok(state) = serde_json::from_slice::<GameModeState>(&bytes) {
-        revert_state(os, &state, state_path);
+        revert_state(os, &state, state_path, true);
     } else {
         let _ = fs::remove_file(state_path);
     }
@@ -126,7 +190,7 @@ impl GameModeEngine {
 
     pub fn force_stop(&mut self, os: &dyn OsContext) {
         if let Some(state) = self.active.take() {
-            revert_state(os, &state, &self.state_path);
+            revert_state(os, &state, &self.state_path, false);
         }
     }
 
@@ -144,7 +208,7 @@ impl GameModeEngine {
                 .iter()
                 .any(|p| p.pid == state.pid && p.name.eq_ignore_ascii_case(&state.game));
             if !still_running {
-                revert_state(os, &state, &self.state_path);
+                revert_state(os, &state, &self.state_path, false);
                 self.active = None;
                 return Some(GameEvent::Stopped {
                     game: state.game,
@@ -155,7 +219,7 @@ impl GameModeEngine {
             let avail = os.memory_available_mb();
             let cooldown_ok = self
                 .last_purge_unix
-                .map_or(true, |prev| now_unix.saturating_sub(prev) >= 60);
+                .is_none_or(|prev| now_unix.saturating_sub(prev) >= 60);
             if avail < settings.standby_threshold_mb && cooldown_ok {
                 let _ = os.run_action(Action::PurgeStandby);
                 self.last_purge_unix = Some(now_unix);
@@ -167,7 +231,7 @@ impl GameModeEngine {
         let game_proc: &ProcInfo = procs.iter().find(|p| is_game_exe(&p.name, settings))?;
         let original_power = os.power_active().unwrap_or_default();
 
-        let suspend_pids: Vec<u32> = procs
+        let suspend_procs: Vec<SuspendedProc> = procs
             .iter()
             .filter(|p| {
                 p.pid != game_proc.pid
@@ -176,20 +240,27 @@ impl GameModeEngine {
                     && !is_game_exe(&p.name, settings)
                     && is_suspend_exe(&p.name, settings)
             })
-            .map(|p| p.pid)
+            .map(|p| SuspendedProc {
+                pid: p.pid,
+                name: p.name.clone(),
+            })
             .collect();
+        let suspend_pids: Vec<u32> = suspend_procs.iter().map(|p| p.pid).collect();
 
         let state = GameModeState {
             game: game_proc.name.clone(),
             pid: game_proc.pid,
             original_power,
             suspended: suspend_pids.clone(),
+            suspended_procs: suspend_procs,
         };
-        // Persist before mutating the OS so crash recovery can always revert.
-        let _ = serde_json::to_vec_pretty(&state).and_then(|b| {
-            let _ = write_atomic(&self.state_path, &b);
-            Ok(())
-        });
+        // Persist before mutating the OS; abort activation if state file cannot be saved.
+        let Ok(bytes) = serde_json::to_vec_pretty(&state) else {
+            return None;
+        };
+        if write_atomic(&self.state_path, &bytes).is_err() {
+            return None;
+        }
 
         if let Ok(schemes) = os.power_schemes() {
             if let Some(gaming) = schemes
@@ -266,8 +337,10 @@ mod tests {
             },
         ];
 
-        let mut settings = Settings::default();
-        settings.suspend_exes = vec!["chrome.exe".into()];
+        let settings = Settings {
+            suspend_exes: vec!["chrome.exe".into()],
+            ..Default::default()
+        };
         let mut engine = GameModeEngine::new(tmp.0.clone());
 
         let evt = engine.tick(&os, &settings, 1000);
@@ -322,8 +395,10 @@ mod tests {
                 name: "discord.exe".into(),
             },
         ];
-        let mut settings = Settings::default();
-        settings.suspend_exes = vec!["discord.exe".into()];
+        let settings = Settings {
+            suspend_exes: vec!["discord.exe".into()],
+            ..Default::default()
+        };
         let mut engine = GameModeEngine::new(tmp.0.clone());
         engine.tick(&os, &settings, 1000).unwrap();
         assert_eq!(os.power_active().unwrap(), gaming_guid);
@@ -382,12 +457,14 @@ mod tests {
                 name: "EXBooster.exe".into(),
             },
         ];
-        let mut settings = Settings::default();
         // Misconfigured suspend_exes contains the game and EXBooster itself!
-        settings.suspend_exes = vec![
-            "VALORANT-Win64-Shipping.exe".into(),
-            "EXBooster.exe".into(),
-        ];
+        let settings = Settings {
+            suspend_exes: vec![
+                "VALORANT-Win64-Shipping.exe".into(),
+                "EXBooster.exe".into(),
+            ],
+            ..Default::default()
+        };
         let mut engine = GameModeEngine::new(tmp.0.clone());
 
         let evt = engine.tick(&os, &settings, 10);
@@ -400,5 +477,120 @@ mod tests {
         );
         assert!(os.suspended_pids.lock().unwrap().is_empty());
         assert!(!os.high_priority_pids.lock().unwrap().contains(&55));
+    }
+
+    #[test]
+    fn activate_aborts_if_state_file_cannot_be_written() {
+        let tmp = TempFile::new("unwritable-dir");
+        // Create a directory at state_path so write_atomic cannot create a file there.
+        fs::create_dir_all(&tmp.0).unwrap();
+        let os = MockOsContext::new(RawHardware::default());
+        let _gaming_guid = os
+            .power_duplicate("381b4222-f694-41f0-9685-ff5bb260df2e", "EXBooster Gaming")
+            .unwrap();
+        let initial_power = os.power_active().unwrap();
+        *os.processes.lock().unwrap() = vec![
+            ProcInfo {
+                pid: 100,
+                name: "cs2.exe".into(),
+            },
+            ProcInfo {
+                pid: 200,
+                name: "chrome.exe".into(),
+            },
+        ];
+        let settings = Settings {
+            suspend_exes: vec!["chrome.exe".into()],
+            ..Default::default()
+        };
+        let mut engine = GameModeEngine::new(tmp.0.clone());
+
+        assert_eq!(engine.tick(&os, &settings, 1000), None);
+        assert_eq!(os.power_active().unwrap(), initial_power);
+        assert_eq!(*os.timer_resolution.lock().unwrap(), None);
+        assert!(os.suspended_pids.lock().unwrap().is_empty());
+        assert!(!engine.view().active);
+        let _ = fs::remove_dir_all(&tmp.0);
+    }
+
+    #[test]
+    fn protected_processes_are_never_suspended() {
+        let tmp = TempFile::new("protected-procs");
+        let os = MockOsContext::new(RawHardware::default());
+        *os.processes.lock().unwrap() = vec![
+            ProcInfo {
+                pid: 10,
+                name: "cs2.exe".into(),
+            },
+            ProcInfo {
+                pid: 20,
+                name: "svchost.exe".into(),
+            },
+            ProcInfo {
+                pid: 21,
+                name: "vgc.exe".into(),
+            },
+            ProcInfo {
+                pid: 22,
+                name: "MsMpEng.exe".into(),
+            },
+            ProcInfo {
+                pid: 23,
+                name: "dwm.exe".into(),
+            },
+        ];
+        let settings = Settings {
+            suspend_exes: vec![
+                "svchost.exe".into(),
+                "vgc.exe".into(),
+                "MsMpEng.exe".into(),
+                "dwm.exe".into(),
+            ],
+            ..Default::default()
+        };
+        let mut engine = GameModeEngine::new(tmp.0.clone());
+        assert!(matches!(
+            engine.tick(&os, &settings, 100),
+            Some(GameEvent::Started { .. })
+        ));
+        assert!(os.suspended_pids.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn recover_skips_reused_pid_with_different_name() {
+        let tmp = TempFile::new("reused-pid");
+        let os = MockOsContext::new(RawHardware::default());
+        let _gaming_guid = os
+            .power_duplicate("381b4222-f694-41f0-9685-ff5bb260df2e", "EXBooster Gaming")
+            .unwrap();
+        let initial_power = os.power_active().unwrap();
+        *os.processes.lock().unwrap() = vec![
+            ProcInfo {
+                pid: 101,
+                name: "dota2.exe".into(),
+            },
+            ProcInfo {
+                pid: 202,
+                name: "discord.exe".into(),
+            },
+        ];
+        let settings = Settings {
+            suspend_exes: vec!["discord.exe".into()],
+            ..Default::default()
+        };
+        let mut engine = GameModeEngine::new(tmp.0.clone());
+        engine.tick(&os, &settings, 1000).unwrap();
+        assert!(os.suspended_pids.lock().unwrap().contains(&202));
+
+        // Simulate reboot / PID reuse where PID 202 now belongs to notepad.exe
+        *os.processes.lock().unwrap() = vec![ProcInfo {
+            pid: 202,
+            name: "notepad.exe".into(),
+        }];
+        recover(&os, &tmp.0).unwrap();
+        assert_eq!(os.power_active().unwrap(), initial_power);
+        assert_eq!(*os.timer_resolution.lock().unwrap(), None);
+        assert!(os.suspended_pids.lock().unwrap().contains(&202));
+        assert!(!tmp.0.exists());
     }
 }

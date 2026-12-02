@@ -250,16 +250,17 @@ impl NicTweak {
             if !nic.up {
                 continue;
             }
+            let props = os.nic_props(&nic.name)?;
             for &(kw, mode) in self.keywords {
-                if let Some(prop) = os.nic_get(&nic.name, kw)? {
+                if let Some((_, prop)) = props.iter().find(|(k, _)| k.eq_ignore_ascii_case(kw)) {
                     let desired = match mode {
                         NicTargetValue::Fixed(v) => v.to_string(),
-                        NicTargetValue::Max => match prop.max {
-                            Some(m) => m,
+                        NicTargetValue::Max => match &prop.max {
+                            Some(m) => m.clone(),
                             None => continue,
                         },
                     };
-                    targets.push((nic.name.clone(), kw, prop.value, desired));
+                    targets.push((nic.name.clone(), kw, prop.value.clone(), desired));
                 }
             }
         }
@@ -304,6 +305,76 @@ impl Tweak for NicTweak {
         for (adapter, kw, _, desired) in targets {
             ctx.store
                 .record_nic(ctx.os, session, self.meta.id, &adapter, kw, &desired)?;
+        }
+        Ok(())
+    }
+}
+
+pub struct ScheduledTaskTweak {
+    pub meta: TweakMeta,
+    pub tasks: &'static [(&'static str, &'static str)],
+    pub smart_fn: fn(&HardwareProfile) -> bool,
+}
+
+impl ScheduledTaskTweak {
+    fn matching_tasks(&self, os: &dyn OsContext) -> Result<Vec<(String, String, bool)>> {
+        let existing = os.list_scheduled_tasks()?;
+        let mut out = Vec::new();
+        for &(path, name) in self.tasks {
+            if let Some(found) = existing
+                .iter()
+                .find(|t| t.path.eq_ignore_ascii_case(path) && t.name.eq_ignore_ascii_case(name))
+            {
+                out.push((found.path.clone(), found.name.clone(), found.enabled));
+            }
+        }
+        Ok(out)
+    }
+}
+
+impl Tweak for ScheduledTaskTweak {
+    fn meta(&self) -> TweakMeta {
+        self.meta
+    }
+
+    fn guard(&self, _hw: &HardwareProfile) -> Option<&'static str> {
+        None
+    }
+
+    fn unsupported(&self, ctx: &TweakCtx) -> Result<Option<&'static str>> {
+        if self.matching_tasks(ctx.os)?.is_empty() {
+            Ok(Some("noTasks"))
+        } else {
+            Ok(None)
+        }
+    }
+
+    fn smart(&self, hw: &HardwareProfile) -> bool {
+        (self.smart_fn)(hw)
+    }
+
+    fn inspect(&self, ctx: &TweakCtx) -> Result<bool> {
+        let tasks = self.matching_tasks(ctx.os)?;
+        if tasks.is_empty() {
+            return Ok(false);
+        }
+        Ok(tasks.iter().all(|(_, _, enabled)| !enabled))
+    }
+
+    fn apply(&self, ctx: &TweakCtx, session: &mut Session) -> Result<()> {
+        let tasks = self.matching_tasks(ctx.os)?;
+        if tasks.is_empty() {
+            return Err(CoreError::NotFound("no matching scheduled tasks".into()));
+        }
+        for (path, name, _) in tasks {
+            ctx.store.record_scheduled_task(
+                ctx.os,
+                session,
+                self.meta.id,
+                &path,
+                &name,
+                false,
+            )?;
         }
         Ok(())
     }

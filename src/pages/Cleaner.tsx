@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
-import { Search, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  CheckSquare,
+  FolderLock,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ConfirmModal from "../components/ConfirmModal";
+import { tauriInvoke } from "../lib/tauri";
 import { CleanReport, ScanEntry } from "../types";
 
 function formatBytes(bytes: number): string {
@@ -25,7 +33,7 @@ export default function Cleaner() {
     setBusy(true);
     setErr(null);
     try {
-      const list = await invoke<ScanEntry[]>("cleaner_scan");
+      const list = await tauriInvoke<ScanEntry[]>("cleaner_scan");
       setEntries(list);
       const nextSel: Record<string, boolean> = {};
       for (const e of list) {
@@ -50,7 +58,7 @@ export default function Cleaner() {
     setBusy(true);
     setErr(null);
     try {
-      const rep = await invoke<CleanReport>("cleaner_clean", { ids });
+      const rep = await tauriInvoke<CleanReport>("cleaner_clean", { ids });
       setReport(rep);
       await runScan();
     } catch (e) {
@@ -64,85 +72,147 @@ export default function Cleaner() {
     .filter((e) => selected[e.id])
     .reduce((acc, e) => acc + e.bytes, 0);
 
+  const maxEntryBytes = Math.max(1, ...entries.map((e) => e.bytes));
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
             {t("cleaner.title")}
           </h2>
-          <p className="text-xs text-slate-400">{t("cleaner.subtitle")}</p>
+          <p className="text-[13px] text-[var(--text-secondary)]">
+            {t("cleaner.subtitle")}
+          </p>
         </div>
-        <div className="flex items-center gap-2">
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            disabled={busy || entries.length === 0}
+            onClick={() => {
+              const nextSel: Record<string, boolean> = {};
+              for (const e of entries) {
+                nextSel[e.id] = e.bytes > 0;
+              }
+              setSelected(nextSel);
+            }}
+            className="fluent-btn-secondary px-3 py-2 text-xs"
+          >
+            <CheckSquare className="h-3.5 w-3.5 text-[var(--safe-text)]" />
+            <span>{t("cleaner.autoSelectSafe")}</span>
+          </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => void runScan()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500 disabled:opacity-50"
+            className="fluent-btn-secondary px-3.5 py-2 text-xs"
           >
             <Search className="h-3.5 w-3.5" />
-            {t("cleaner.scan")}
+            <span>{t("cleaner.scan")}</span>
           </button>
           <button
             type="button"
             disabled={busy || totalSelectedBytes === 0}
             onClick={() => setConfirmClean(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300 disabled:opacity-50"
+            className="fluent-btn-primary tabular-nums px-4 py-2 text-xs"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            {t("cleaner.clean")} ({formatBytes(totalSelectedBytes)})
+            <span>
+              {t("cleaner.clean")} ({formatBytes(totalSelectedBytes)})
+            </span>
           </button>
         </div>
       </div>
 
+      <div className="flex items-center gap-3 rounded-xl border border-[var(--safe-border)] bg-[var(--safe-bg)] px-4 py-2.5">
+        <FolderLock className="h-4 w-4 shrink-0 text-[var(--safe-text)]" />
+        <p className="text-xs text-[var(--text-secondary)]">
+          <strong className="font-semibold text-[var(--safe-text)]">
+            {t("cleaner.gameGuardTitle")}:{" "}
+          </strong>
+          {t("cleaner.gameGuardDesc")}
+        </p>
+      </div>
+
       {err && (
-        <div className="rounded-lg border border-rose-800 bg-rose-950/60 p-3 font-mono text-xs text-rose-200">
-          {err}
+        <div className="flex items-start gap-2 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] p-3 font-mono text-xs text-[var(--danger-text)]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{err}</span>
         </div>
       )}
 
       {report && (
-        <div className="rounded-lg border border-emerald-800 bg-emerald-950/60 p-3 text-xs text-emerald-200">
-          {t("cleaner.cleanedSummary", {
-            freed: formatBytes(report.freedBytes),
-            deleted: report.deleted,
-            skipped: report.skipped,
-          })}
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--safe-border)] bg-[var(--safe-bg)] p-3 text-xs text-[var(--safe-text)]">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span className="tabular-nums">
+            {t("cleaner.cleanedSummary", {
+              freed: formatBytes(report.freedBytes),
+              deleted: report.deleted,
+              skipped: report.skipped,
+            })}
+          </span>
         </div>
       )}
 
       <div className="space-y-2.5">
-        {entries.map((entry) => (
-          <label
-            key={entry.id}
-            className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4 hover:border-slate-700"
-          >
-            <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={!!selected[entry.id]}
-                onChange={(ev) =>
-                  setSelected((prev) => ({
-                    ...prev,
-                    [entry.id]: ev.target.checked,
-                  }))
-                }
-                className="h-4 w-4 accent-cyan-400"
-              />
-              <div>
-                <div className="font-medium text-slate-100">
-                  {t(`cleaner.target.${entry.id}`)}
-                </div>
-                <div className="text-xs text-slate-400">
-                  {entry.files} {t("cleaner.files")}
+        {entries.map((entry) => {
+          const checked = !!selected[entry.id];
+          const ratio = entry.bytes > 0 ? Math.max(0.04, entry.bytes / maxEntryBytes) : 0;
+          return (
+            <label
+              key={entry.id}
+              className={`fluent-card-interactive flex cursor-pointer items-center justify-between gap-4 rounded-xl p-4 ${
+                checked ? "border-[var(--accent-border)]" : ""
+              }`}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={(ev) =>
+                    setSelected((prev) => ({
+                      ...prev,
+                      [entry.id]: ev.target.checked,
+                    }))
+                  }
+                  className="sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                    checked
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-on)]"
+                      : "border-[var(--border-control)] bg-black/25 text-transparent"
+                  }`}
+                >
+                  <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+                </span>
+
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                      {t(`cleaner.target.${entry.id}`)}
+                    </span>
+                    <span className="tabular-nums text-xs text-[var(--text-muted)]">
+                      {entry.files} {t("cleaner.files")}
+                    </span>
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div
+                      className="h-full origin-left rounded-full bg-[var(--accent)]/80 transition-transform duration-300 ease-[var(--ease-fluent)]"
+                      style={{ transform: `scaleX(${ratio})` }}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-            <span className="font-mono text-sm font-semibold text-cyan-300">
-              {formatBytes(entry.bytes)}
-            </span>
-          </label>
-        ))}
+
+              <span className="tabular-nums shrink-0 font-mono text-sm font-semibold text-[var(--accent)]">
+                {formatBytes(entry.bytes)}
+              </span>
+            </label>
+          );
+        })}
       </div>
 
       <ConfirmModal

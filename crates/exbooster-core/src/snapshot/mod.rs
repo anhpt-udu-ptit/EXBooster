@@ -48,6 +48,11 @@ pub enum Change {
     AmdChill {
         original: bool,
     },
+    ScheduledTask {
+        path: String,
+        name: String,
+        original_enabled: bool,
+    },
 }
 
 impl Change {
@@ -94,6 +99,18 @@ impl Change {
             (Change::MemCompression { .. }, Change::MemCompression { .. }) => true,
             (Change::NvDrs { setting_id: a, .. }, Change::NvDrs { setting_id: b, .. }) => a == b,
             (Change::AmdChill { .. }, Change::AmdChill { .. }) => true,
+            (
+                Change::ScheduledTask {
+                    path: p1,
+                    name: n1,
+                    ..
+                },
+                Change::ScheduledTask {
+                    path: p2,
+                    name: n2,
+                    ..
+                },
+            ) => p1.eq_ignore_ascii_case(p2) && n1.eq_ignore_ascii_case(n2),
             _ => false,
         }
     }
@@ -135,6 +152,13 @@ pub struct SnapshotStore {
     dir: PathBuf,
 }
 
+fn is_valid_session_id(id: &str) -> bool {
+    !id.is_empty()
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
 impl SnapshotStore {
     pub fn new(dir: PathBuf) -> Self {
         Self { dir }
@@ -144,22 +168,32 @@ impl SnapshotStore {
         &self.dir
     }
 
-    fn session_path(&self, id: &str) -> PathBuf {
-        self.dir.join(format!("{id}.json"))
+    fn session_path(&self, id: &str) -> Result<PathBuf> {
+        if !is_valid_session_id(id) {
+            return Err(CoreError::NotFound(format!("session {id}")));
+        }
+        Ok(self.dir.join(format!("{id}.json")))
     }
 
     fn persist(&self, session: &Session) -> Result<()> {
-        let target = self.session_path(&session.id);
+        let target = self.session_path(&session.id)?;
         let bytes = serde_json::to_vec_pretty(session)?;
         write_atomic(&target, &bytes)
     }
 
     fn remove_session_file(&self, id: &str) -> Result<()> {
-        match fs::remove_file(self.session_path(id)) {
+        match fs::remove_file(self.session_path(id)?) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
             Err(e) => Err(CoreError::Io(e)),
         }
+    }
+
+    pub fn discard_if_empty(&self, session: &Session) -> Result<()> {
+        if session.entries.is_empty() {
+            self.remove_session_file(&session.id)?;
+        }
+        Ok(())
     }
 
     fn revert_change(os: &dyn OsContext, change: &Change) -> Result<()> {
@@ -189,6 +223,11 @@ impl SnapshotStore {
                 original,
             } => os.nv_drs_set(*setting_id, *original),
             Change::AmdChill { original } => os.amd_chill_set(*original),
+            Change::ScheduledTask {
+                path,
+                name,
+                original_enabled,
+            } => os.set_scheduled_task_enabled(path, name, *original_enabled),
         }
     }
 
@@ -218,7 +257,11 @@ impl SnapshotStore {
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default();
         let mut id_num = now.as_millis() as u64;
-        while self.session_path(&id_num.to_string()).exists() {
+        while self
+            .session_path(&id_num.to_string())
+            .map(|p| p.exists())
+            .unwrap_or(false)
+        {
             id_num += 1;
         }
 
@@ -261,6 +304,32 @@ impl SnapshotStore {
         )
     }
 
+    pub fn record_and_delete(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        key: &RegKey,
+    ) -> Result<()> {
+        let probe = Change::Registry {
+            key: key.clone(),
+            original: None,
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                let original = os.reg_get(key)?;
+                Ok(Change::Registry {
+                    key: key.clone(),
+                    original,
+                })
+            },
+            || os.reg_delete(key),
+        )
+    }
+
     pub fn record_power_active(
         &self,
         os: &dyn OsContext,
@@ -284,6 +353,7 @@ impl SnapshotStore {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn record_power_value(
         &self,
         os: &dyn OsContext,
@@ -473,6 +543,40 @@ impl SnapshotStore {
         )
     }
 
+    pub fn record_scheduled_task(
+        &self,
+        os: &dyn OsContext,
+        session: &mut Session,
+        tweak_id: &str,
+        path: &str,
+        name: &str,
+        enabled: bool,
+    ) -> Result<()> {
+        let probe = Change::ScheduledTask {
+            path: path.to_string(),
+            name: name.to_string(),
+            original_enabled: !enabled,
+        };
+        self.record_and_apply(
+            session,
+            tweak_id,
+            probe,
+            || {
+                let tasks = os.list_scheduled_tasks()?;
+                let cur = tasks
+                    .iter()
+                    .find(|t| t.path.eq_ignore_ascii_case(path) && t.name.eq_ignore_ascii_case(name))
+                    .ok_or_else(|| CoreError::NotFound(format!("scheduled task {path}{name}")))?;
+                Ok(Change::ScheduledTask {
+                    path: cur.path.clone(),
+                    name: cur.name.clone(),
+                    original_enabled: cur.enabled,
+                })
+            },
+            || os.set_scheduled_task_enabled(path, name, enabled),
+        )
+    }
+
     pub fn list(&self) -> Result<Vec<Session>> {
         if !self.dir.exists() {
             return Ok(Vec::new());
@@ -484,8 +588,20 @@ impl SnapshotStore {
             if path.extension().and_then(|e| e.to_str()) != Some("json") {
                 continue;
             }
-            let bytes = fs::read(&path)?;
-            let session: Session = serde_json::from_slice(&bytes)?;
+            let bytes = match fs::read(&path) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("exbooster: skipping unreadable snapshot {}: {e}", path.display());
+                    continue;
+                }
+            };
+            let session: Session = match serde_json::from_slice(&bytes) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("exbooster: skipping corrupted snapshot {}: {e}", path.display());
+                    continue;
+                }
+            };
             sessions.push(session);
         }
         sessions.sort_by(|a, b| {
@@ -502,7 +618,7 @@ impl SnapshotStore {
     }
 
     pub fn restore_session(&self, os: &dyn OsContext, id: &str) -> Result<RestoreReport> {
-        let path = self.session_path(id);
+        let path = self.session_path(id)?;
         let bytes = match fs::read(&path) {
             Ok(b) => b,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -858,7 +974,14 @@ mod tests {
             .with_bcd("disabledynamictick", "no")
             .with_nic(nic.clone())
             .with_nic_prop("Ethernet", "*EEE", "1", None)
-            .with_dns(&nic.guid, vec!["9.9.9.9".into()]);
+            .with_dns(&nic.guid, vec!["9.9.9.9".into()])
+            .with_scheduled_task(crate::os::ScheduledTaskInfo {
+                path: r"\Vendor\".into(),
+                name: "Updater".into(),
+                command: r"C:\Vendor\upd.exe".into(),
+                enabled: true,
+                author: Some("Vendor".into()),
+            });
         let store = SnapshotStore::new(tmp.0.clone());
 
         let mut session = store.begin(&os, "AllVariants").unwrap();
@@ -900,9 +1023,12 @@ mod tests {
         store
             .record_amd_chill(&os, &mut session, "t8", false)
             .unwrap();
+        store
+            .record_scheduled_task(&os, &mut session, "t9", r"\Vendor\", "Updater", false)
+            .unwrap();
 
         let report = store.restore_session(&os, &session.id).unwrap();
-        assert_eq!(report.restored, 8);
+        assert_eq!(report.restored, 9);
         assert!(report.failed.is_empty());
         assert_eq!(
             os.power_active().unwrap(),
@@ -922,5 +1048,55 @@ mod tests {
         assert!(os.mem_compression_get().unwrap());
         assert_eq!(os.nv_drs_get(0x1057EB71).unwrap(), None);
         assert_eq!(os.amd_chill_get().unwrap(), Some(true));
+        assert!(os.list_scheduled_tasks().unwrap()[0].enabled);
+    }
+
+    #[test]
+    fn restore_session_rejects_path_traversal_id() {
+        let tmp = TempDir::new("traversal");
+        let outside = tmp.0.with_file_name("outside.json");
+        fs::write(&outside, b"{}").unwrap();
+        let os = MockOsContext::new(RawHardware::default());
+        let store = SnapshotStore::new(tmp.0.clone());
+
+        assert!(matches!(
+            store.restore_session(&os, "../outside"),
+            Err(CoreError::NotFound(_))
+        ));
+        assert!(matches!(
+            store.restore_session(&os, r"..\outside"),
+            Err(CoreError::NotFound(_))
+        ));
+        assert!(matches!(
+            store.restore_session(&os, ""),
+            Err(CoreError::NotFound(_))
+        ));
+        assert!(outside.exists());
+        let _ = fs::remove_file(&outside);
+    }
+
+    #[test]
+    fn list_skips_corrupted_json_and_keeps_valid_sessions() {
+        let tmp = TempDir::new("corrupt-list");
+        let os = MockOsContext::new(RawHardware::default());
+        let store = SnapshotStore::new(tmp.0.clone());
+        let key = RegKey {
+            hive: Hive::Hkcu,
+            path: r"Software\EXBooster\Test".into(),
+            name: "V".into(),
+        };
+        let mut s1 = store.begin(&os, "Valid").unwrap();
+        store
+            .record_and_set(&os, &mut s1, "t1", &key, &RegValue::Dword(5))
+            .unwrap();
+        fs::write(tmp.0.join("9999999999999.json"), b"{corrupted").unwrap();
+
+        let listed = store.list().unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].id, s1.id);
+
+        let rep = store.restore_all(&os).unwrap();
+        assert_eq!(rep.restored, 1);
+        assert_eq!(os.value(&key), None);
     }
 }

@@ -6,18 +6,14 @@ use serde::{Deserialize, Serialize};
 use crate::fsutil::write_atomic;
 use crate::Result;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum DnsProvider {
+    #[default]
     Cloudflare,
     Google,
+    Quad9,
     NextDns,
-}
-
-impl Default for DnsProvider {
-    fn default() -> Self {
-        Self::Cloudflare
-    }
 }
 
 impl DnsProvider {
@@ -25,6 +21,7 @@ impl DnsProvider {
         match self {
             DnsProvider::Cloudflare => ["1.1.1.1", "1.0.0.1"],
             DnsProvider::Google => ["8.8.8.8", "8.8.4.4"],
+            DnsProvider::Quad9 => ["9.9.9.9", "149.112.112.112"],
             DnsProvider::NextDns => ["45.90.28.0", "45.90.30.0"],
         }
     }

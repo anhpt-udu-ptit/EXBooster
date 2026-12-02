@@ -64,6 +64,74 @@ pub struct ProcInfo {
     pub name: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SignatureStatus {
+    Microsoft,
+    Verified,
+    Unsigned,
+    Unknown,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DetailedProcInfo {
+    pub pid: u32,
+    pub parent_pid: u32,
+    pub name: String,
+    pub exe_path: Option<String>,
+    pub session_id: u32,
+    pub has_visible_window: bool,
+    pub memory_mb: u64,
+    pub cpu_time_ms: u64,
+    #[serde(default)]
+    pub cpu_pct: f32,
+    #[serde(default)]
+    pub gpu_pct: f32,
+    #[serde(default)]
+    pub net_kbps: f32,
+    pub signature: SignatureStatus,
+    pub publisher: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScheduledTaskInfo {
+    pub path: String,
+    pub name: String,
+    pub command: String,
+    pub enabled: bool,
+    pub author: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServiceInfo {
+    pub name: String,
+    pub display_name: String,
+    pub image_path: String,
+    pub start_type: u32,
+    pub running: bool,
+    pub is_microsoft: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WmiSubscriptionInfo {
+    pub kind: String,
+    pub name: String,
+    pub details: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GatewayInfo {
+    pub ip: Option<String>,
+    pub is_wifi: bool,
+    pub wifi_signal_pct: Option<u8>,
+    pub interface_alias: Option<String>,
+}
+
 pub trait OsContext: Send + Sync {
     /// Returns `Ok(None)` if the key or value is missing; `Err(UnsupportedRegType)` for other registry types.
     fn reg_get(&self, key: &RegKey) -> Result<Option<RegValue>>;
@@ -88,6 +156,7 @@ pub trait OsContext: Send + Sync {
 
     fn nic_adapters(&self) -> Result<Vec<NicAdapter>>;
     fn nic_get(&self, adapter: &str, keyword: &str) -> Result<Option<NicProp>>;
+    fn nic_props(&self, adapter: &str) -> Result<std::collections::HashMap<String, NicProp>>;
     fn nic_set(&self, adapter: &str, keyword: &str, value: &str) -> Result<()>;
 
     fn dns_get_static(&self, nic: &NicAdapter) -> Result<Vec<String>>;
@@ -105,8 +174,16 @@ pub trait OsContext: Send + Sync {
     fn is_elevated(&self) -> bool;
     fn run_action(&self, action: Action) -> Result<String>;
     fn ping_ms(&self, ip: std::net::Ipv4Addr, timeout_ms: u32) -> Option<u32>;
+    fn default_gateway(&self) -> Result<GatewayInfo>;
+    fn check_mtu_ok(&self, ip: std::net::Ipv4Addr, payload_bytes: u16) -> Result<bool>;
+    fn run_network_fix(&self, reset_stack: bool) -> Result<Vec<String>>;
 
     fn list_processes(&self) -> Result<Vec<ProcInfo>>;
+    fn list_detailed_processes(&self) -> Result<Vec<DetailedProcInfo>>;
+    fn list_scheduled_tasks(&self) -> Result<Vec<ScheduledTaskInfo>>;
+    fn set_scheduled_task_enabled(&self, path: &str, name: &str, enabled: bool) -> Result<()>;
+    fn list_non_ms_services(&self) -> Result<Vec<ServiceInfo>>;
+    fn list_wmi_subscriptions(&self) -> Result<Vec<WmiSubscriptionInfo>>;
     fn set_priority_high(&self, pid: u32) -> Result<()>;
     fn suspend_process(&self, pid: u32) -> Result<()>;
     fn resume_process(&self, pid: u32) -> Result<()>;

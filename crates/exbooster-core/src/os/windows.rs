@@ -1,7 +1,8 @@
-use std::io::ErrorKind;
+use std::collections::{HashMap, HashSet};
+use std::io::{ErrorKind, Write};
 use std::net::Ipv4Addr;
 use std::os::windows::process::CommandExt;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use serde::Deserialize;
 use winreg::enums::{RegType, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_SET_VALUE};
@@ -9,8 +10,9 @@ use winreg::{RegKey as WinRegKey, RegValue as WinRegValue};
 
 use crate::hardware::RawHardware;
 use crate::os::{
-    adlx, native, nvapi, Action, Hive, NicAdapter, NicProp, OsContext, PowerScheme, ProcInfo,
-    RegKey, RegValue,
+    adlx, native, nvapi, Action, DetailedProcInfo, GatewayInfo, Hive, NicAdapter, NicProp,
+    OsContext, PowerScheme, ProcInfo, RegKey, RegValue, ScheduledTaskInfo, ServiceInfo,
+    SignatureStatus, WmiSubscriptionInfo,
 };
 use crate::{CoreError, Result};
 
@@ -38,8 +40,10 @@ fn hive_root(hive: Hive) -> WinRegKey {
 
 fn decode_utf16_sz(bytes: &[u8]) -> String {
     let mut units: Vec<u16> = bytes
-        .chunks_exact(2)
-        .map(|c| u16::from_le_bytes([c[0], c[1]]))
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&c| u16::from_le_bytes(c))
         .collect();
     while units.last() == Some(&0) {
         units.pop();
@@ -97,6 +101,30 @@ pub fn run_powershell(script: &str) -> Result<Vec<u8>> {
     Ok(output.stdout)
 }
 
+fn run_powershell_with_stdin(script: &str, stdin_data: &str) -> Result<Vec<u8>> {
+    let mut child = Command::new("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(stdin_data.as_bytes());
+    }
+    let output = child.wait_with_output()?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        return Err(CoreError::Command(if stderr.is_empty() {
+            format!("powershell exited with status {}", output.status)
+        } else {
+            stderr
+        }));
+    }
+    Ok(output.stdout)
+}
+
 fn run_exe(program: &str, args: &[&str]) -> Result<String> {
     let output = Command::new(program)
         .args(args)
@@ -114,6 +142,19 @@ fn run_exe(program: &str, args: &[&str]) -> Result<String> {
         }));
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+fn extract_cn(subject: &str) -> Option<String> {
+    for part in subject.split(',') {
+        let trimmed = part.trim();
+        if let Some(cn) = trimmed.strip_prefix("CN=") {
+            let clean = cn.trim().trim_matches('"');
+            if !clean.is_empty() {
+                return Some(clean.to_string());
+            }
+        }
+    }
+    None
 }
 
 fn is_guid(s: &str) -> bool {
@@ -186,9 +227,31 @@ impl StringOrVec {
 #[derive(Deserialize)]
 #[serde(rename_all = "PascalCase")]
 struct RawNicProp {
+    registry_keyword: Option<String>,
     registry_value: Option<StringOrVec>,
     valid_registry_values: Option<Vec<String>>,
     numeric_parameter_max_value: Option<serde_json::Value>,
+}
+
+fn raw_to_nic_prop(raw: RawNicProp) -> Option<NicProp> {
+    let value = raw.registry_value.and_then(|v| v.first())?;
+    let max = raw
+        .numeric_parameter_max_value
+        .and_then(|v| match v {
+            serde_json::Value::Number(n) => Some(n.to_string()),
+            serde_json::Value::String(s) if !s.is_empty() => Some(s),
+            _ => None,
+        })
+        .or_else(|| {
+            raw.valid_registry_values.and_then(|vals| {
+                vals.iter()
+                    .filter_map(|s| s.parse::<u64>().ok().map(|n| (n, s.clone())))
+                    .max_by_key(|(n, _)| *n)
+                    .map(|(_, s)| s)
+                    .or_else(|| vals.last().cloned())
+            })
+        });
+    Some(NicProp { value, max })
 }
 
 impl OsContext for WindowsOs {
@@ -253,10 +316,8 @@ impl OsContext for WindowsOs {
             Err(e) => return Err(CoreError::Io(e)),
         };
         let mut out = Vec::new();
-        for res in subkey.enum_keys() {
-            if let Ok(name) = res {
-                out.push(name);
-            }
+        for name in subkey.enum_keys().flatten() {
+            out.push(name);
         }
         Ok(out)
     }
@@ -268,11 +329,9 @@ impl OsContext for WindowsOs {
             Err(e) => return Err(CoreError::Io(e)),
         };
         let mut out = Vec::new();
-        for res in subkey.enum_values() {
-            if let Ok((name, raw)) = res {
-                if let Ok(val) = decode_raw_reg_value(raw) {
-                    out.push((name, val));
-                }
+        for (name, raw) in subkey.enum_values().flatten() {
+            if let Ok(val) = decode_raw_reg_value(raw) {
+                out.push((name, val));
             }
         }
         Ok(out)
@@ -407,7 +466,7 @@ impl OsContext for WindowsOs {
 
     fn nic_get(&self, adapter: &str, keyword: &str) -> Result<Option<NicProp>> {
         let script = format!(
-            "$ErrorActionPreference='SilentlyContinue'; Get-NetAdapterAdvancedProperty -Name {} -ErrorAction SilentlyContinue | Where-Object {{ $_.RegistryKeyword -eq {} }} | Select-Object -First 1 -Property RegistryValue,ValidRegistryValues,NumericParameterMaxValue | ConvertTo-Json -Compress; exit 0",
+            "$ErrorActionPreference='SilentlyContinue'; Get-NetAdapterAdvancedProperty -Name {} -ErrorAction SilentlyContinue | Where-Object {{ $_.RegistryKeyword -eq {} }} | Select-Object -First 1 -Property RegistryKeyword,RegistryValue,ValidRegistryValues,NumericParameterMaxValue | ConvertTo-Json -Compress; exit 0",
             ps_quote(adapter),
             ps_quote(keyword)
         );
@@ -418,26 +477,32 @@ impl OsContext for WindowsOs {
             return Ok(None);
         }
         let raw: RawNicProp = serde_json::from_str(trimmed)?;
-        let Some(value) = raw.registry_value.and_then(|v| v.first()) else {
-            return Ok(None);
-        };
-        let max = raw
-            .numeric_parameter_max_value
-            .and_then(|v| match v {
-                serde_json::Value::Number(n) => Some(n.to_string()),
-                serde_json::Value::String(s) if !s.is_empty() => Some(s),
-                _ => None,
-            })
-            .or_else(|| {
-                raw.valid_registry_values.and_then(|vals| {
-                    vals.iter()
-                        .filter_map(|s| s.parse::<u64>().ok().map(|n| (n, s.clone())))
-                        .max_by_key(|(n, _)| *n)
-                        .map(|(_, s)| s)
-                        .or_else(|| vals.last().cloned())
-                })
-            });
-        Ok(Some(NicProp { value, max }))
+        Ok(raw_to_nic_prop(raw))
+    }
+
+    fn nic_props(&self, adapter: &str) -> Result<std::collections::HashMap<String, NicProp>> {
+        let script = format!(
+            "$ErrorActionPreference='SilentlyContinue'; @(Get-NetAdapterAdvancedProperty -Name {} -ErrorAction SilentlyContinue | Select-Object RegistryKeyword,RegistryValue,ValidRegistryValues,NumericParameterMaxValue) | ConvertTo-Json -Compress; exit 0",
+            ps_quote(adapter)
+        );
+        let stdout = run_powershell(&script)?;
+        let text = String::from_utf8_lossy(&stdout);
+        let trimmed = text.trim();
+        if trimmed.is_empty() || trimmed == "null" {
+            return Ok(std::collections::HashMap::new());
+        }
+        let raws: Vec<RawNicProp> = serde_json::from_str(trimmed)?;
+        let mut out = std::collections::HashMap::new();
+        for raw in raws {
+            let kw = match raw.registry_keyword.clone() {
+                Some(k) if !k.is_empty() => k,
+                _ => continue,
+            };
+            if let Some(prop) = raw_to_nic_prop(raw) {
+                out.insert(kw, prop);
+            }
+        }
+        Ok(out)
     }
 
     fn nic_set(&self, adapter: &str, keyword: &str, value: &str) -> Result<()> {
@@ -564,11 +629,351 @@ impl OsContext for WindowsOs {
         native::ping(ip, timeout_ms)
     }
 
+    fn default_gateway(&self) -> Result<GatewayInfo> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "PascalCase")]
+        struct RawGw {
+            ip: Option<String>,
+            is_wifi: Option<bool>,
+            wifi_signal: Option<u8>,
+            alias: Option<String>,
+        }
+
+        let script = r#"
+$ErrorActionPreference='SilentlyContinue'
+$rt = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -AddressFamily IPv4 | Sort-Object RouteMetric, InterfaceMetric | Select-Object -First 1
+if (-not $rt) { [pscustomobject]@{ Ip=$null; IsWifi=$false; WifiSignal=$null; Alias=$null } | ConvertTo-Json -Compress; exit 0 }
+$nic = Get-NetAdapter -InterfaceIndex $rt.InterfaceIndex | Select-Object -First 1
+$isWifi = $false
+if ($nic) {
+  if ($nic.PhysicalMediaType -like '*802.11*' -or $nic.InterfaceDescription -match 'Wi-Fi|Wireless|WLAN' -or $nic.Name -match 'Wi-Fi|Wireless|WLAN') {
+    $isWifi = $true
+  }
+}
+$sig = $null
+if ($isWifi) {
+  $wlan = (netsh wlan show interfaces) -join "`n"
+  if ($wlan -match 'Signal\s*:\s*(\d+)\s*%') { $sig = [int]$matches[1] }
+}
+[pscustomobject]@{ Ip=$rt.NextHop; IsWifi=$isWifi; WifiSignal=$sig; Alias=$nic.Name } | ConvertTo-Json -Compress
+"#;
+        let out = run_powershell(script)?;
+        let raw_str = String::from_utf8_lossy(&out).trim().to_string();
+        if raw_str.is_empty() {
+            return Ok(GatewayInfo::default());
+        }
+        let parsed: RawGw = serde_json::from_str(&raw_str).unwrap_or(RawGw {
+            ip: None,
+            is_wifi: None,
+            wifi_signal: None,
+            alias: None,
+        });
+        Ok(GatewayInfo {
+            ip: parsed.ip.filter(|s| !s.is_empty() && s != "0.0.0.0"),
+            is_wifi: parsed.is_wifi.unwrap_or(false),
+            wifi_signal_pct: parsed.wifi_signal,
+            interface_alias: parsed.alias,
+        })
+    }
+
+    fn check_mtu_ok(&self, ip: Ipv4Addr, payload_bytes: u16) -> Result<bool> {
+        let len_arg = payload_bytes.to_string();
+        let ip_arg = ip.to_string();
+        let out = Command::new("ping")
+            .args(["-n", "1", "-f", "-l", &len_arg, "-w", "1200", &ip_arg])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()?;
+        let stdout = String::from_utf8_lossy(&out.stdout).to_lowercase();
+        Ok(!stdout.contains("fragment"))
+    }
+
+    fn run_network_fix(&self, reset_stack: bool) -> Result<Vec<String>> {
+        let mut completed = Vec::new();
+        if run_exe("ipconfig", &["/flushdns"]).is_ok() {
+            completed.push("flushdns".into());
+        }
+        // `arp -d *` clears the neighbor cache; non-zero exit when empty or restricted is ignored.
+        let _ = run_exe("arp", &["-d", "*"]);
+        completed.push("arp_clear".into());
+        if reset_stack {
+            if run_exe("netsh", &["winsock", "reset"]).is_ok() {
+                completed.push("winsock_reset".into());
+            }
+            if run_exe("netsh", &["int", "ip", "reset"]).is_ok() {
+                completed.push("tcpip_reset".into());
+            }
+        }
+        Ok(completed)
+    }
+
     fn list_processes(&self) -> Result<Vec<ProcInfo>> {
         let raw = native::list_processes()?;
         Ok(raw
             .into_iter()
             .map(|(pid, name)| ProcInfo { pid, name })
+            .collect())
+    }
+
+    fn list_detailed_processes(&self) -> Result<Vec<DetailedProcInfo>> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "PascalCase")]
+        struct RawSig {
+            path: Option<String>,
+            status: Option<String>,
+            subject: Option<String>,
+        }
+
+        let raw = native::list_detailed_processes()?;
+        let mut unique_paths: Vec<String> = Vec::new();
+        let mut seen: HashSet<String> = HashSet::new();
+        for p in &raw {
+            if let Some(ref ep) = p.exe_path {
+                let low = ep.to_lowercase();
+                if seen.insert(low) {
+                    unique_paths.push(ep.clone());
+                }
+            }
+        }
+
+        let mut sig_map: HashMap<String, (SignatureStatus, Option<String>)> = HashMap::new();
+        if !unique_paths.is_empty() {
+            if let Ok(json_in) = serde_json::to_string(&unique_paths) {
+                let script = "\
+$ErrorActionPreference='SilentlyContinue'
+$raw = [Console]::In.ReadToEnd()
+$paths = $raw | ConvertFrom-Json
+$out = foreach ($p in @($paths)) {
+  if ([string]::IsNullOrWhiteSpace($p) -or !(Test-Path -LiteralPath $p)) { continue }
+  $s = Get-AuthenticodeSignature -LiteralPath $p
+  [pscustomobject]@{
+    Path = $p
+    Status = [string]$s.Status
+    Subject = if ($s.SignerCertificate) { [string]$s.SignerCertificate.Subject } else { $null }
+  }
+}
+@($out) | ConvertTo-Json -Compress";
+                if let Ok(stdout) = run_powershell_with_stdin(script, &json_in) {
+                    let txt = String::from_utf8_lossy(&stdout);
+                    let trimmed = txt.trim();
+                    if !trimmed.is_empty() && trimmed != "null" {
+                        if let Ok(items) = serde_json::from_str::<Vec<RawSig>>(trimmed) {
+                            for item in items {
+                                let Some(path) = item.path else { continue };
+                                let status_str = item.status.unwrap_or_default();
+                                let subject = item.subject;
+                                let publisher = subject.as_deref().and_then(extract_cn);
+                                let sig = if status_str.eq_ignore_ascii_case("Valid") {
+                                    let subj_low = subject.as_deref().unwrap_or("").to_lowercase();
+                                    if subj_low.contains("microsoft") {
+                                        SignatureStatus::Microsoft
+                                    } else {
+                                        SignatureStatus::Verified
+                                    }
+                                } else if status_str.eq_ignore_ascii_case("NotSigned")
+                                    || status_str.eq_ignore_ascii_case("HashMismatch")
+                                    || status_str.eq_ignore_ascii_case("NotTrusted")
+                                {
+                                    SignatureStatus::Unsigned
+                                } else {
+                                    SignatureStatus::Unknown
+                                };
+                                sig_map.insert(path.to_lowercase(), (sig, publisher));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(raw
+            .into_iter()
+            .map(|p| {
+                let (signature, publisher) = p
+                    .exe_path
+                    .as_ref()
+                    .and_then(|ep| sig_map.get(&ep.to_lowercase()).cloned())
+                    .unwrap_or((SignatureStatus::Unknown, None));
+                DetailedProcInfo {
+                    pid: p.pid,
+                    parent_pid: p.parent_pid,
+                    name: p.name,
+                    exe_path: p.exe_path,
+                    session_id: p.session_id,
+                    has_visible_window: p.has_visible_window,
+                    memory_mb: p.memory_mb,
+                    cpu_time_ms: p.cpu_time_ms,
+                    cpu_pct: p.cpu_pct,
+                    gpu_pct: p.gpu_pct,
+                    net_kbps: p.net_kbps,
+                    signature,
+                    publisher,
+                }
+            })
+            .collect())
+    }
+
+    fn list_scheduled_tasks(&self) -> Result<Vec<ScheduledTaskInfo>> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "PascalCase")]
+        struct RawTask {
+            task_path: Option<String>,
+            task_name: Option<String>,
+            state: Option<String>,
+            author: Option<String>,
+            command: Option<String>,
+        }
+
+        let script = "\
+$ErrorActionPreference='SilentlyContinue'
+@(Get-ScheduledTask | ForEach-Object {
+  $cmd = ($_.Actions | ForEach-Object { ($_.Execute + ' ' + $_.Arguments).Trim() } | Where-Object { $_ }) -join '; '
+  [pscustomobject]@{
+    TaskPath = $_.TaskPath
+    TaskName = $_.TaskName
+    State = [string]$_.State
+    Author = $_.Author
+    Command = $cmd
+  }
+}) | ConvertTo-Json -Compress";
+        let stdout = run_powershell(script)?;
+        let txt = String::from_utf8_lossy(&stdout);
+        let trimmed = txt.trim();
+        if trimmed.is_empty() || trimmed == "null" {
+            return Ok(Vec::new());
+        }
+        let raw: Vec<RawTask> = serde_json::from_str(trimmed)?;
+        Ok(raw
+            .into_iter()
+            .filter_map(|t| {
+                let path = t.task_path?;
+                let name = t.task_name?;
+                let state = t.state.unwrap_or_default();
+                let enabled = !state.eq_ignore_ascii_case("Disabled") && state != "1";
+                Some(ScheduledTaskInfo {
+                    path,
+                    name,
+                    command: t.command.unwrap_or_default(),
+                    enabled,
+                    author: t.author.filter(|a| !a.trim().is_empty()),
+                })
+            })
+            .collect())
+    }
+
+    fn set_scheduled_task_enabled(&self, path: &str, name: &str, enabled: bool) -> Result<()> {
+        let cmdlet = if enabled {
+            "Enable-ScheduledTask"
+        } else {
+            "Disable-ScheduledTask"
+        };
+        let script = format!(
+            "{cmdlet} -TaskPath {} -TaskName {} -ErrorAction Stop | Out-Null",
+            ps_quote(path),
+            ps_quote(name)
+        );
+        run_powershell(&script)?;
+        Ok(())
+    }
+
+    fn list_non_ms_services(&self) -> Result<Vec<ServiceInfo>> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "PascalCase")]
+        struct RawSvc {
+            name: Option<String>,
+            display_name: Option<String>,
+            path_name: Option<String>,
+            start_mode: Option<String>,
+            state: Option<String>,
+        }
+
+        let script = "\
+$ErrorActionPreference='SilentlyContinue'
+@(Get-CimInstance Win32_Service | Select-Object Name,DisplayName,PathName,StartMode,State) | ConvertTo-Json -Compress";
+        let stdout = run_powershell(script)?;
+        let txt = String::from_utf8_lossy(&stdout);
+        let trimmed = txt.trim();
+        if trimmed.is_empty() || trimmed == "null" {
+            return Ok(Vec::new());
+        }
+        let raw: Vec<RawSvc> = serde_json::from_str(trimmed)?;
+        let mut out = Vec::new();
+        for s in raw {
+            let Some(name) = s.name else { continue };
+            let image_path = s.path_name.unwrap_or_default();
+            let path_low = image_path.to_lowercase();
+            let is_microsoft = path_low.contains(r"\windows\system32\")
+                || path_low.contains(r"\windows\syswow64\")
+                || path_low.contains(r"\windows\servicing\")
+                || path_low.contains(r"\windows defender\")
+                || path_low.contains("svchost.exe");
+            if is_microsoft {
+                continue;
+            }
+            let start_type = match s.start_mode.as_deref() {
+                Some("Auto") => 2,
+                Some("Manual") => 3,
+                Some("Disabled") => 4,
+                _ => {
+                    let k = RegKey {
+                        hive: Hive::Hklm,
+                        path: format!(r"SYSTEM\CurrentControlSet\Services\{name}"),
+                        name: "Start".into(),
+                    };
+                    match self.reg_get(&k).ok().flatten() {
+                        Some(RegValue::Dword(v)) => v,
+                        _ => 3,
+                    }
+                }
+            };
+            let running = s
+                .state
+                .as_deref()
+                .map(|st| st.eq_ignore_ascii_case("Running"))
+                .unwrap_or(false);
+            out.push(ServiceInfo {
+                display_name: s.display_name.unwrap_or_else(|| name.clone()),
+                name,
+                image_path,
+                start_type,
+                running,
+                is_microsoft,
+            });
+        }
+        Ok(out)
+    }
+
+    fn list_wmi_subscriptions(&self) -> Result<Vec<WmiSubscriptionInfo>> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "PascalCase")]
+        struct RawWmi {
+            kind: Option<String>,
+            name: Option<String>,
+            details: Option<String>,
+        }
+
+        let script = "\
+$ErrorActionPreference='SilentlyContinue'
+$out = @()
+$out += Get-CimInstance -Namespace root\\subscription -ClassName __EventFilter | ForEach-Object { [pscustomobject]@{ Kind='EventFilter'; Name=[string]$_.Name; Details=[string]$_.Query } }
+$out += Get-CimInstance -Namespace root\\subscription -ClassName __EventConsumer | ForEach-Object { [pscustomobject]@{ Kind='EventConsumer'; Name=[string]$_.Name; Details=[string]($_.CommandLineTemplate + $_.ScriptText) } }
+$out += Get-CimInstance -Namespace root\\subscription -ClassName __FilterToConsumerBinding | ForEach-Object { [pscustomobject]@{ Kind='Binding'; Name=[string]$_.Filter.Name; Details=[string]$_.Consumer.Name } }
+@($out) | ConvertTo-Json -Compress";
+        let stdout = run_powershell(script)?;
+        let txt = String::from_utf8_lossy(&stdout);
+        let trimmed = txt.trim();
+        if trimmed.is_empty() || trimmed == "null" {
+            return Ok(Vec::new());
+        }
+        let raw: Vec<RawWmi> = serde_json::from_str(trimmed)?;
+        Ok(raw
+            .into_iter()
+            .filter_map(|w| {
+                Some(WmiSubscriptionInfo {
+                    kind: w.kind?,
+                    name: w.name.unwrap_or_default(),
+                    details: w.details.unwrap_or_default(),
+                })
+            })
             .collect())
     }
 

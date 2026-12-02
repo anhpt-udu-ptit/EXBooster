@@ -1,10 +1,13 @@
 use std::fs;
+use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
 use crate::fsutil::write_atomic;
+use crate::os::OsContext;
+use crate::tweaks::network::probe_ip;
 use crate::tweaks::SmartBoostReport;
 use crate::Result;
 
@@ -18,6 +21,14 @@ pub struct GpuSample {
     pub util_pct: f64,
     pub temp_c: Option<f64>,
     pub vram_used_mb: Option<u64>,
+    #[serde(default)]
+    pub vram_total_mb: Option<u64>,
+    #[serde(default)]
+    pub clock_mhz: Option<u32>,
+    #[serde(default)]
+    pub power_w: Option<f64>,
+    #[serde(default)]
+    pub fan_pct: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -27,6 +38,26 @@ pub struct Sample {
     pub gpu: Vec<GpuSample>,
     pub ram_used_mb: u64,
     pub ram_total_mb: u64,
+    #[serde(default)]
+    pub ram_available_mb: u64,
+    #[serde(default)]
+    pub ram_commit_used_mb: u64,
+    #[serde(default)]
+    pub ram_commit_total_mb: u64,
+    #[serde(default)]
+    pub cpu_freq_mhz: Option<u32>,
+    #[serde(default)]
+    pub disk_read_mbps: f64,
+    #[serde(default)]
+    pub disk_write_mbps: f64,
+    #[serde(default)]
+    pub net_recv_mbps: f64,
+    #[serde(default)]
+    pub net_sent_mbps: f64,
+    #[serde(default)]
+    pub process_count: usize,
+    #[serde(default)]
+    pub uptime_secs: u64,
     pub ping_ms: Option<u32>,
     pub timer_res_ms: f64,
 }
@@ -234,9 +265,94 @@ pub fn list_reports(dir: &Path) -> Result<Vec<BenchmarkReport>> {
     Ok(out)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum GameServerStatus {
+    Good,
+    Ok,
+    High,
+    Unreachable,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameServerPing {
+    pub id: String,
+    pub game: String,
+    pub region: String,
+    pub ip: String,
+    pub avg_ms: Option<f64>,
+    pub jitter_ms: Option<f64>,
+    pub loss_pct: f64,
+    pub status: GameServerStatus,
+}
+
+struct ServerSpec {
+    id: &'static str,
+    game: &'static str,
+    region: &'static str,
+    ip: &'static str,
+}
+
+const GAME_SERVERS: &[ServerSpec] = &[
+    ServerSpec { id: "val_sg", game: "Valorant / SEA", region: "Singapore", ip: "35.187.224.1" },
+    ServerSpec { id: "val_hk", game: "Valorant / Asia", region: "Hong Kong", ip: "35.221.64.1" },
+    ServerSpec { id: "val_tyo", game: "Valorant / Japan", region: "Tokyo", ip: "35.200.0.1" },
+    ServerSpec { id: "cs2_sg", game: "CS2 / Dota 2", region: "Singapore", ip: "103.28.54.1" },
+    ServerSpec { id: "cs2_tyo", game: "CS2 / Dota 2", region: "Tokyo", ip: "45.121.184.1" },
+    ServerSpec { id: "cs2_syd", game: "CS2 / Oceania", region: "Sydney", ip: "103.10.125.1" },
+    ServerSpec { id: "cs2_eu", game: "CS2 / EU", region: "Frankfurt", ip: "146.66.152.1" },
+    ServerSpec { id: "edge_cf", game: "Cloudflare Edge", region: "Nearest", ip: "1.1.1.1" },
+];
+
+pub fn classify_server_status(avg_ms: Option<f64>, loss_pct: f64) -> GameServerStatus {
+    let Some(ms) = avg_ms else {
+        return GameServerStatus::Unreachable;
+    };
+    if loss_pct >= 50.0 {
+        return GameServerStatus::Unreachable;
+    }
+    if ms <= 60.0 && loss_pct == 0.0 {
+        GameServerStatus::Good
+    } else if ms <= 110.0 && loss_pct < 5.0 {
+        GameServerStatus::Ok
+    } else {
+        GameServerStatus::High
+    }
+}
+
+pub fn measure_game_servers(os: &dyn OsContext) -> Vec<GameServerPing> {
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = GAME_SERVERS
+            .iter()
+            .map(|spec| {
+                scope.spawn(move || {
+                    let parsed: Ipv4Addr = spec.ip.parse().unwrap_or(Ipv4Addr::LOCALHOST);
+                    let stats = probe_ip(os, parsed, 3, 1000);
+                    let status = classify_server_status(stats.avg_ms, stats.loss_pct);
+                    GameServerPing {
+                        id: spec.id.to_string(),
+                        game: spec.game.to_string(),
+                        region: spec.region.to_string(),
+                        ip: spec.ip.to_string(),
+                        avg_ms: stats.avg_ms,
+                        jitter_ms: stats.jitter_ms,
+                        loss_pct: stats.loss_pct,
+                        status,
+                    }
+                })
+            })
+            .collect();
+
+        handles.into_iter().filter_map(|h| h.join().ok()).collect()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hardware::RawHardware;
+    use crate::os::mock::MockOsContext;
 
     fn sample(cpu: f64, gpu: f64, ram: u64, timer: f64) -> Sample {
         Sample {
@@ -246,12 +362,43 @@ mod tests {
                 util_pct: gpu,
                 temp_c: Some(50.0),
                 vram_used_mb: Some(1024),
+                vram_total_mb: Some(8192),
+                clock_mhz: Some(1900),
+                power_w: Some(115.0),
+                fan_pct: Some(45),
             }],
             ram_used_mb: ram,
             ram_total_mb: 16384,
+            ram_available_mb: 16384u64.saturating_sub(ram),
+            ram_commit_used_mb: ram + 1200,
+            ram_commit_total_mb: 24576,
+            cpu_freq_mhz: Some(4200),
+            disk_read_mbps: 12.5,
+            disk_write_mbps: 3.2,
+            net_recv_mbps: 4.1,
+            net_sent_mbps: 0.8,
+            process_count: 120,
+            uptime_secs: 3600,
             ping_ms: Some(10),
             timer_res_ms: timer,
         }
+    }
+
+    #[test]
+    fn game_server_ping_classifies_statuses_accurately() {
+        let os = MockOsContext::new(RawHardware::default())
+            .with_ping("35.187.224.1".parse().unwrap(), Some(28))
+            .with_ping("35.221.64.1".parse().unwrap(), Some(85))
+            .with_ping("103.10.125.1".parse().unwrap(), Some(150))
+            .with_ping("146.66.152.1".parse().unwrap(), None);
+
+        let res = measure_game_servers(&os);
+        assert_eq!(res.len(), 8);
+        let by_id = |id: &str| res.iter().find(|r| r.id == id).unwrap();
+        assert_eq!(by_id("val_sg").status, GameServerStatus::Good);
+        assert_eq!(by_id("val_hk").status, GameServerStatus::Ok);
+        assert_eq!(by_id("cs2_syd").status, GameServerStatus::High);
+        assert_eq!(by_id("cs2_eu").status, GameServerStatus::Unreachable);
     }
 
     #[test]

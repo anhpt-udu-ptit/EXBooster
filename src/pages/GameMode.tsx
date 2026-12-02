@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
-import { Plus, X } from "lucide-react";
+import {
+  AlertCircle,
+  CheckSquare,
+  Clock,
+  Gamepad2,
+  Layers,
+  MemoryStick,
+  Plus,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { GameStateView, Settings } from "../types";
+import { tauriInvoke, tauriListen } from "../lib/tauri";
+import { AutoSelectTargets, GameStateView, Settings } from "../types";
 
 interface GameModeProps {
   settings: Settings;
@@ -26,12 +35,12 @@ export default function GameMode({
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    void invoke<GameStateView>("get_game_state")
+    void tauriInvoke<GameStateView>("get_game_state")
       .then(setState)
       .catch(() => {});
 
     let unlisten: (() => void) | undefined;
-    void listen<GameStateView>("game-state", (ev) => {
+    void tauriListen<GameStateView>("game-state", (ev) => {
       setState(ev.payload);
     }).then((fn) => {
       unlisten = fn;
@@ -45,7 +54,7 @@ export default function GameMode({
   const persist = async (next: Settings) => {
     setErr(null);
     try {
-      await invoke("save_settings", { settings: next });
+      await tauriInvoke("save_settings", { settings: next });
       onSettingsChanged(next);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
@@ -68,66 +77,99 @@ export default function GameMode({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
             {t("gamemode.title")}
           </h2>
-          <p className="text-xs text-slate-400">{t("gamemode.subtitle")}</p>
+          <p className="text-[13px] text-[var(--text-secondary)]">
+            {t("gamemode.subtitle")}
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={() =>
-            void persist({
-              ...settings,
-              gameModeEnabled: !settings.gameModeEnabled,
-            })
-          }
-          className={`rounded-lg px-4 py-2 text-xs font-bold ${
-            settings.gameModeEnabled
-              ? "bg-cyan-400 text-slate-950"
-              : "bg-slate-800 text-slate-300"
-          }`}
-        >
-          {settings.gameModeEnabled
-            ? t("common.enabled")
-            : t("common.disabled")}
-        </button>
+
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-medium text-[var(--text-secondary)]">
+            {settings.gameModeEnabled
+              ? t("common.enabled")
+              : t("common.disabled")}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.gameModeEnabled}
+            aria-label={t("gamemode.title")}
+            data-checked={settings.gameModeEnabled ? "true" : "false"}
+            onClick={() =>
+              void persist({
+                ...settings,
+                gameModeEnabled: !settings.gameModeEnabled,
+              })
+            }
+            className="fluent-switch"
+          >
+            <span className="fluent-switch-thumb" />
+          </button>
+        </div>
       </div>
 
       {err && (
-        <div className="rounded-lg border border-rose-800 bg-rose-950/60 p-3 font-mono text-xs text-rose-200">
-          {err}
+        <div className="flex items-start gap-2 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-bg)] p-3 font-mono text-xs text-[var(--danger-text)]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{err}</span>
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-300">
-            {t("gamemode.statusLabel")}
-          </span>
-          {state.active ? (
-            <span className="rounded-full bg-emerald-950 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-700">
-              {t("gamemode.activeGame", {
-                game: state.game,
-                pid: state.pid,
-                count: state.suspendedCount,
-              })}
+      <div className="fluent-card rounded-xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-default)] bg-white/[0.04] text-[var(--accent)]">
+              <Gamepad2 className="h-5 w-5" />
+            </div>
+            <span className="text-sm font-medium text-[var(--text-primary)]">
+              {t("gamemode.statusLabel")}
             </span>
-          ) : (
-            <span className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-400">
-              {t("gamemode.idle")}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--safe-border)] bg-[var(--safe-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--safe-text)]">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>{t("gamemode.valorantReady")}</span>
             </span>
-          )}
+
+            {state.active ? (
+              <span className="tabular-nums inline-flex items-center gap-2 rounded-full border border-[var(--safe-border)] bg-[var(--safe-bg)] px-3.5 py-1 text-xs font-semibold text-[var(--safe-text)]">
+                <span className="fluent-pulse-dot text-[var(--safe)]" />
+                <span>
+                  {t("gamemode.activeGame", {
+                    game: state.game,
+                    pid: state.pid,
+                    count: state.suspendedCount,
+                  })}
+                </span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] bg-white/[0.04] px-3.5 py-1 text-xs text-[var(--text-secondary)]">
+                {settings.gameModeEnabled && (
+                  <span className="fluent-pulse-dot text-[var(--accent)]" />
+                )}
+                <span>{t("gamemode.idle")}</span>
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
-          <label className="block text-xs font-medium text-slate-300">
-            {t("gamemode.standbyThreshold")}
+        <div className="fluent-card space-y-2.5 rounded-xl p-4">
+          <label
+            htmlFor="standby-threshold"
+            className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]"
+          >
+            <MemoryStick className="h-4 w-4 text-[var(--accent)]" />
+            <span>{t("gamemode.standbyThreshold")}</span>
           </label>
           <input
+            id="standby-threshold"
             type="number"
             min={256}
             step={128}
@@ -138,15 +180,20 @@ export default function GameMode({
                 void persist({ ...settings, standbyThresholdMb: v });
               }
             }}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            className="fluent-input tabular-nums w-full px-3 py-2 text-sm"
           />
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
-          <label className="block text-xs font-medium text-slate-300">
-            {t("gamemode.timerRes")}
+        <div className="fluent-card space-y-2.5 rounded-xl p-4">
+          <label
+            htmlFor="timer-resolution"
+            className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]"
+          >
+            <Clock className="h-4 w-4 text-[var(--accent)]" />
+            <span>{t("gamemode.timerRes")}</span>
           </label>
           <select
+            id="timer-resolution"
             value={settings.timerResolution100ns}
             onChange={(e) =>
               void persist({
@@ -154,7 +201,7 @@ export default function GameMode({
                 timerResolution100ns: Number(e.target.value),
               })
             }
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            className="fluent-input tabular-nums w-full px-3 py-2 text-sm"
           >
             <option value={5000}>{t("gamemode.timer05")}</option>
             <option value={10000}>{t("gamemode.timer10")}</option>
@@ -163,81 +210,123 @@ export default function GameMode({
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-100">
-            {t("gamemode.customGames")}
-          </h3>
+        <section className="fluent-card space-y-3 rounded-xl p-4">
+          <div className="flex items-center gap-2">
+            <Gamepad2 className="h-4 w-4 text-[var(--accent)]" />
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              {t("gamemode.customGames")}
+            </h3>
+          </div>
           <div className="flex gap-2">
             <input
               type="text"
               value={newGame}
               onChange={(e) => setNewGame(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") addGame();
+              }}
               placeholder={t("gamemode.exePlaceholder")}
-              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100"
+              className="fluent-input flex-1 px-3 py-1.5 text-xs"
             />
             <button
               type="button"
               onClick={addGame}
-              className="inline-flex items-center gap-1 rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950"
+              className="fluent-btn-primary px-3 py-1.5 text-xs"
             >
               <Plus className="h-3.5 w-3.5" />
-              {t("gamemode.add")}
+              <span>{t("gamemode.add")}</span>
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
             {settings.gameExes.map((exe) => (
               <span
                 key={exe}
-                className="inline-flex items-center gap-1.5 rounded-md bg-slate-950 px-2.5 py-1 text-xs text-slate-200 ring-1 ring-slate-800"
+                className="fluent-inset inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs text-[var(--text-primary)]"
               >
-                {exe}
+                <span>{exe}</span>
                 <button
                   type="button"
+                  aria-label={exe}
                   onClick={() =>
                     void persist({
                       ...settings,
                       gameExes: settings.gameExes.filter((x) => x !== exe),
                     })
                   }
-                  className="text-slate-400 hover:text-rose-400"
+                  className="text-[var(--text-muted)] transition-colors hover:text-[var(--danger-text)]"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </span>
             ))}
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-100">
-            {t("gamemode.suspendList")}
-          </h3>
+        <section className="fluent-card space-y-3 rounded-xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[var(--accent)]" />
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                {t("gamemode.suspendList")}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void tauriInvoke<AutoSelectTargets>("auto_select_background")
+                  .then((targets) => {
+                    const merged = [...settings.suspendExes];
+                    for (const exe of targets.safeExes) {
+                      if (
+                        !merged.some(
+                          (x) => x.toLowerCase() === exe.toLowerCase()
+                        )
+                      ) {
+                        merged.push(exe);
+                      }
+                    }
+                    return persist({ ...settings, suspendExes: merged });
+                  })
+                  .catch((e) =>
+                    setErr(e instanceof Error ? e.message : String(e))
+                  );
+              }}
+              className="fluent-btn-secondary px-2.5 py-1 text-xs"
+            >
+              <CheckSquare className="h-3.5 w-3.5 text-[var(--safe-text)]" />
+              <span>{t("gamemode.autoSelect")}</span>
+            </button>
+          </div>
           <div className="flex gap-2">
             <input
               type="text"
               value={newSuspend}
               onChange={(e) => setNewSuspend(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") addSuspend();
+              }}
               placeholder={t("gamemode.exePlaceholder")}
-              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100"
+              className="fluent-input flex-1 px-3 py-1.5 text-xs"
             />
             <button
               type="button"
               onClick={addSuspend}
-              className="inline-flex items-center gap-1 rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-semibold text-slate-950"
+              className="fluent-btn-primary px-3 py-1.5 text-xs"
             >
               <Plus className="h-3.5 w-3.5" />
-              {t("gamemode.add")}
+              <span>{t("gamemode.add")}</span>
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
             {settings.suspendExes.map((exe) => (
               <span
                 key={exe}
-                className="inline-flex items-center gap-1.5 rounded-md bg-slate-950 px-2.5 py-1 text-xs text-slate-200 ring-1 ring-slate-800"
+                className="fluent-inset inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-xs text-[var(--text-primary)]"
               >
-                {exe}
+                <span>{exe}</span>
                 <button
                   type="button"
+                  aria-label={exe}
                   onClick={() =>
                     void persist({
                       ...settings,
@@ -246,9 +335,9 @@ export default function GameMode({
                       ),
                     })
                   }
-                  className="text-slate-400 hover:text-rose-400"
+                  className="text-[var(--text-muted)] transition-colors hover:text-[var(--danger-text)]"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </span>
             ))}

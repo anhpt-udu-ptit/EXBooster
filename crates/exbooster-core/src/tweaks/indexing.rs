@@ -121,17 +121,27 @@ pub fn set_excluded(ctx: &TweakCtx, letter: &str, excluded: bool) -> Result<()> 
             .record_and_set(ctx.os, &mut session, &tweak_id, &key, &RegValue::Sz(uri))?;
     } else {
         ctx.store.restore_tweak(ctx.os, &tweak_id)?;
-        for (name, val) in ctx.os.reg_values(Hive::Hklm, PREVENT_INDEXING_PATH)? {
-            if let RegValue::Sz(s) = val {
-                if s.eq_ignore_ascii_case(&uri) {
-                    let key = RegKey {
-                        hive: Hive::Hklm,
-                        path: PREVENT_INDEXING_PATH.into(),
-                        name,
-                    };
-                    ctx.os.reg_delete(&key)?;
-                }
+        let remaining_keys: Vec<RegKey> = ctx
+            .os
+            .reg_values(Hive::Hklm, PREVENT_INDEXING_PATH)?
+            .into_iter()
+            .filter_map(|(name, val)| match val {
+                RegValue::Sz(s) if s.eq_ignore_ascii_case(&uri) => Some(RegKey {
+                    hive: Hive::Hklm,
+                    path: PREVENT_INDEXING_PATH.into(),
+                    name,
+                }),
+                _ => None,
+            })
+            .collect();
+        if !remaining_keys.is_empty() {
+            let rem_id = format!("indexing_remove:{upper}");
+            let mut session = ctx.store.begin(ctx.os, &rem_id)?;
+            for key in &remaining_keys {
+                ctx.store
+                    .record_and_delete(ctx.os, &mut session, &rem_id, key)?;
             }
+            ctx.store.discard_if_empty(&session)?;
         }
     }
     Ok(())

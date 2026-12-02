@@ -15,6 +15,7 @@ pub fn open_or_create_main(app: &AppHandle) {
         let _ = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
             .title("EXBooster")
             .inner_size(1200.0, 760.0)
+            .decorations(false)
             .build();
     }
 }
@@ -41,7 +42,10 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
                     }
                 };
             }
-            "quit" => app.exit(0),
+            "quit" => {
+                crate::stop_gamemode(&app.state::<AppState>());
+                app.exit(0);
+            }
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {

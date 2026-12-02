@@ -5,14 +5,18 @@ use std::sync::Mutex;
 
 use crate::hardware::RawHardware;
 use crate::os::{
-    Action, Hive, NicAdapter, NicProp, OsContext, PowerScheme, ProcInfo, RegKey, RegValue,
+    Action, DetailedProcInfo, GatewayInfo, Hive, NicAdapter, NicProp, OsContext, PowerScheme,
+    ProcInfo, RegKey, RegValue, ScheduledTaskInfo, ServiceInfo, SignatureStatus,
+    WmiSubscriptionInfo,
 };
 use crate::{CoreError, Result};
+
+type PowerValueMap = HashMap<(String, String, String), (u32, u32)>;
 
 pub struct MockOsContext {
     regs: Mutex<HashMap<RegKey, RegValue>>,
     power_schemes: Mutex<Vec<PowerScheme>>,
-    power_values: Mutex<HashMap<(String, String, String), (u32, u32)>>,
+    power_values: Mutex<PowerValueMap>,
     bcd: Mutex<HashMap<String, String>>,
     nics: Mutex<Vec<NicAdapter>>,
     nic_props: Mutex<HashMap<(String, String), NicProp>>,
@@ -26,7 +30,14 @@ pub struct MockOsContext {
     pub elevated: AtomicBool,
     pub actions: Mutex<Vec<Action>>,
     pings: Mutex<HashMap<Ipv4Addr, Option<u32>>>,
+    gateway_info: Mutex<GatewayInfo>,
+    mtu_ok: AtomicBool,
+    pub network_fix_runs: Mutex<Vec<bool>>,
     pub processes: Mutex<Vec<ProcInfo>>,
+    pub detailed_processes: Mutex<Vec<DetailedProcInfo>>,
+    pub scheduled_tasks: Mutex<Vec<ScheduledTaskInfo>>,
+    pub services: Mutex<Vec<ServiceInfo>>,
+    pub wmi_subscriptions: Mutex<Vec<WmiSubscriptionInfo>>,
     pub high_priority_pids: Mutex<BTreeSet<u32>>,
     pub fail_priority_pids: Mutex<BTreeSet<u32>>,
     pub suspended_pids: Mutex<BTreeSet<u32>>,
@@ -93,7 +104,19 @@ impl MockOsContext {
             elevated: AtomicBool::new(true),
             actions: Mutex::new(Vec::new()),
             pings: Mutex::new(HashMap::new()),
+            gateway_info: Mutex::new(GatewayInfo {
+                ip: Some("192.168.1.1".into()),
+                is_wifi: false,
+                wifi_signal_pct: None,
+                interface_alias: Some("Ethernet".into()),
+            }),
+            mtu_ok: AtomicBool::new(true),
+            network_fix_runs: Mutex::new(Vec::new()),
             processes: Mutex::new(Vec::new()),
+            detailed_processes: Mutex::new(Vec::new()),
+            scheduled_tasks: Mutex::new(Vec::new()),
+            services: Mutex::new(Vec::new()),
+            wmi_subscriptions: Mutex::new(Vec::new()),
             high_priority_pids: Mutex::new(BTreeSet::new()),
             fail_priority_pids: Mutex::new(BTreeSet::new()),
             suspended_pids: Mutex::new(BTreeSet::new()),
@@ -163,6 +186,48 @@ impl MockOsContext {
 
     pub fn with_ping(self, ip: Ipv4Addr, ms: Option<u32>) -> Self {
         self.pings.lock().unwrap().insert(ip, ms);
+        self
+    }
+
+    pub fn with_gateway(self, info: GatewayInfo) -> Self {
+        *self.gateway_info.lock().unwrap() = info;
+        self
+    }
+
+    pub fn with_mtu_ok(self, ok: bool) -> Self {
+        self.mtu_ok.store(ok, Ordering::SeqCst);
+        self
+    }
+
+    pub fn with_detailed_proc(self, proc: DetailedProcInfo) -> Self {
+        self.processes.lock().unwrap().push(ProcInfo {
+            pid: proc.pid,
+            name: proc.name.clone(),
+        });
+        self.detailed_processes.lock().unwrap().push(proc);
+        self
+    }
+
+    pub fn with_scheduled_task(self, task: ScheduledTaskInfo) -> Self {
+        self.scheduled_tasks.lock().unwrap().push(task);
+        self
+    }
+
+    pub fn with_service(self, svc: ServiceInfo) -> Self {
+        self.regs.lock().unwrap().insert(
+            RegKey {
+                hive: Hive::Hklm,
+                path: format!(r"SYSTEM\CurrentControlSet\Services\{}", svc.name),
+                name: "Start".into(),
+            },
+            RegValue::Dword(svc.start_type),
+        );
+        self.services.lock().unwrap().push(svc);
+        self
+    }
+
+    pub fn with_wmi_subscription(self, sub: WmiSubscriptionInfo) -> Self {
+        self.wmi_subscriptions.lock().unwrap().push(sub);
         self
     }
 }
@@ -333,6 +398,17 @@ impl OsContext for MockOsContext {
             .cloned())
     }
 
+    fn nic_props(&self, adapter: &str) -> Result<HashMap<String, NicProp>> {
+        Ok(self
+            .nic_props
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|((a, _), _)| a == adapter)
+            .map(|((_, kw), prop)| (kw.clone(), prop.clone()))
+            .collect())
+    }
+
     fn nic_set(&self, adapter: &str, keyword: &str, value: &str) -> Result<()> {
         let mut props = self.nic_props.lock().unwrap();
         let entry = props
@@ -430,8 +506,93 @@ impl OsContext for MockOsContext {
             .unwrap_or(Some(12))
     }
 
+    fn default_gateway(&self) -> Result<GatewayInfo> {
+        Ok(self.gateway_info.lock().unwrap().clone())
+    }
+
+    fn check_mtu_ok(&self, _ip: Ipv4Addr, _payload_bytes: u16) -> Result<bool> {
+        Ok(self.mtu_ok.load(Ordering::SeqCst))
+    }
+
+    fn run_network_fix(&self, reset_stack: bool) -> Result<Vec<String>> {
+        self.network_fix_runs.lock().unwrap().push(reset_stack);
+        let mut steps = vec!["flushdns".into(), "arp_clear".into()];
+        if reset_stack {
+            steps.push("winsock_reset".into());
+            steps.push("tcpip_reset".into());
+        }
+        Ok(steps)
+    }
+
     fn list_processes(&self) -> Result<Vec<ProcInfo>> {
         Ok(self.processes.lock().unwrap().clone())
+    }
+
+    fn list_detailed_processes(&self) -> Result<Vec<DetailedProcInfo>> {
+        let detailed = self.detailed_processes.lock().unwrap();
+        if !detailed.is_empty() {
+            return Ok(detailed.clone());
+        }
+        Ok(self
+            .processes
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|p| DetailedProcInfo {
+                pid: p.pid,
+                parent_pid: 0,
+                name: p.name.clone(),
+                exe_path: None,
+                session_id: 1,
+                has_visible_window: false,
+                memory_mb: 0,
+                cpu_time_ms: 0,
+                cpu_pct: 0.0,
+                gpu_pct: 0.0,
+                net_kbps: 0.0,
+                signature: SignatureStatus::Unknown,
+                publisher: None,
+            })
+            .collect())
+    }
+
+    fn list_scheduled_tasks(&self) -> Result<Vec<ScheduledTaskInfo>> {
+        Ok(self.scheduled_tasks.lock().unwrap().clone())
+    }
+
+    fn set_scheduled_task_enabled(&self, path: &str, name: &str, enabled: bool) -> Result<()> {
+        let mut tasks = self.scheduled_tasks.lock().unwrap();
+        let found = tasks
+            .iter_mut()
+            .find(|t| t.path.eq_ignore_ascii_case(path) && t.name.eq_ignore_ascii_case(name))
+            .ok_or_else(|| CoreError::NotFound(format!("scheduled task {path}{name}")))?;
+        found.enabled = enabled;
+        Ok(())
+    }
+
+    fn list_non_ms_services(&self) -> Result<Vec<ServiceInfo>> {
+        let regs = self.regs.lock().unwrap();
+        let svcs = self.services.lock().unwrap();
+        Ok(svcs
+            .iter()
+            .filter(|s| !s.is_microsoft)
+            .map(|s| {
+                let mut cloned = s.clone();
+                let k = RegKey {
+                    hive: Hive::Hklm,
+                    path: format!(r"SYSTEM\CurrentControlSet\Services\{}", s.name),
+                    name: "Start".into(),
+                };
+                if let Some(RegValue::Dword(v)) = regs.get(&k) {
+                    cloned.start_type = *v;
+                }
+                cloned
+            })
+            .collect())
+    }
+
+    fn list_wmi_subscriptions(&self) -> Result<Vec<WmiSubscriptionInfo>> {
+        Ok(self.wmi_subscriptions.lock().unwrap().clone())
     }
 
     fn set_priority_high(&self, pid: u32) -> Result<()> {
