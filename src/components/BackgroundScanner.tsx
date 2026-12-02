@@ -280,17 +280,6 @@ export default function BackgroundScanner({
 
   const summary = report?.summary;
 
-  const isExcludedFromAutoSelect = (name: string, pathOrCmd: string) => {
-    const low = `${name} ${pathOrCmd}`.toLowerCase();
-    return (
-      low.includes("discord") ||
-      low.includes("riotclient") ||
-      low.includes("valorant") ||
-      low.includes("vgc") ||
-      low.includes("vgk")
-    );
-  };
-
   const toggleProcSelect = (pid: number, idx: number, shiftKey: boolean) => {
     setSelectedPids((prev) => {
       const next = new Set(prev);
@@ -342,39 +331,12 @@ export default function BackgroundScanner({
   const handleAutoSelect = async (mode: "auto" | "allSafe" | "bandwidth" | "updaters") => {
     if (!report) return;
     setErr(null);
-    if (mode === "allSafe") {
-      setSelectedPids(
-        new Set(
-          report.processes
-            .filter(
-              (p) =>
-                !p.protected &&
-                !isExcludedFromAutoSelect(p.name, p.exePath ?? "")
-            )
-            .map((p) => p.pid)
-        )
-      );
-      setSelectedPersistIds(
-        new Set(
-          report.persistence
-            .filter(
-              (item) =>
-                item.enabled &&
-                !item.protected &&
-                !item.readOnly &&
-                !isExcludedFromAutoSelect(item.name, item.command)
-            )
-            .map((item) => item.id)
-        )
-      );
-      return;
-    }
 
     try {
       const targets = await tauriInvoke<AutoSelectTargets>(
         "auto_select_background"
       );
-      if (mode === "auto") {
+      if (mode === "auto" || mode === "allSafe") {
         setSelectedPids(new Set(targets.safePids));
         setSelectedPersistIds(new Set(targets.safePersistenceIds));
       } else if (mode === "bandwidth") {

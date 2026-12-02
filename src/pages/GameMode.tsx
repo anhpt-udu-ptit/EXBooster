@@ -270,32 +270,44 @@ export default function GameMode({
                 {t("gamemode.suspendList")}
               </h3>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                void tauriInvoke<AutoSelectTargets>("auto_select_background")
-                  .then((targets) => {
-                    const merged = [...settings.suspendExes];
-                    for (const exe of targets.safeExes) {
-                      if (
-                        !merged.some(
-                          (x) => x.toLowerCase() === exe.toLowerCase()
-                        )
-                      ) {
-                        merged.push(exe);
+            <div className="flex items-center gap-2">
+              {settings.suspendExes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void persist({ ...settings, suspendExes: [] })}
+                  className="fluent-btn-secondary px-2.5 py-1 text-xs"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  <span>{t("batch.clear")}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  void tauriInvoke<AutoSelectTargets>("auto_select_background")
+                    .then((targets) => {
+                      const merged = [...settings.suspendExes];
+                      for (const exe of targets.safeExes) {
+                        if (
+                          !merged.some(
+                            (x) => x.toLowerCase() === exe.toLowerCase()
+                          )
+                        ) {
+                          merged.push(exe);
+                        }
                       }
-                    }
-                    return persist({ ...settings, suspendExes: merged });
-                  })
-                  .catch((e) =>
-                    setErr(e instanceof Error ? e.message : String(e))
-                  );
-              }}
-              className="fluent-btn-secondary px-2.5 py-1 text-xs"
-            >
-              <CheckSquare className="h-3.5 w-3.5 text-[var(--safe-text)]" />
-              <span>{t("gamemode.autoSelect")}</span>
-            </button>
+                      return persist({ ...settings, suspendExes: merged });
+                    })
+                    .catch((e) =>
+                      setErr(e instanceof Error ? e.message : String(e))
+                    );
+                }}
+                className="fluent-btn-secondary px-2.5 py-1 text-xs"
+              >
+                <CheckSquare className="h-3.5 w-3.5 text-[var(--safe-text)]" />
+                <span>{t("gamemode.autoSelect")}</span>
+              </button>
+            </div>
           </div>
           <div className="flex gap-2">
             <input

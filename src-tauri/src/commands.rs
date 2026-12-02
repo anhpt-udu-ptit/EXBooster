@@ -196,6 +196,7 @@ pub fn smart_boost(state: State<'_, AppState>) -> Result<SmartBoostReport, Strin
         }
     }
     cfg.game_mode_enabled = true;
+    settings::sanitize(&mut cfg);
     let _ = settings::save(&state.settings_path, &cfg);
     *state.settings.lock().map_err(|e| e.to_string())? = cfg;
 
@@ -245,8 +246,10 @@ pub fn get_settings(state: State<'_, AppState>) -> Result<Settings, String> {
 #[tauri::command(async)]
 pub fn save_settings(state: State<'_, AppState>, settings: Settings) -> Result<(), String> {
     let _guard = state.op_lock.lock().map_err(|e| e.to_string())?;
-    settings::save(&state.settings_path, &settings).map_err(|e| e.to_string())?;
-    *state.settings.lock().map_err(|e| e.to_string())? = settings;
+    let mut cleaned = settings;
+    settings::sanitize(&mut cleaned);
+    settings::save(&state.settings_path, &cleaned).map_err(|e| e.to_string())?;
+    *state.settings.lock().map_err(|e| e.to_string())? = cleaned;
     Ok(())
 }
 

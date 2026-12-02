@@ -67,14 +67,53 @@ pub fn default_path() -> PathBuf {
         .join("settings.json")
 }
 
+pub fn sanitize(settings: &mut Settings) {
+    settings
+        .suspend_exes
+        .retain(|exe| !crate::gamemode::is_protected_process(exe));
+}
+
 pub fn load(path: &Path) -> Settings {
     let Ok(bytes) = fs::read(path) else {
         return Settings::default();
     };
-    serde_json::from_slice(&bytes).unwrap_or_default()
+    let mut cfg: Settings = serde_json::from_slice(&bytes).unwrap_or_default();
+    sanitize(&mut cfg);
+    cfg
 }
 
 pub fn save(path: &Path, settings: &Settings) -> Result<()> {
-    let bytes = serde_json::to_vec_pretty(settings)?;
+    let mut cleaned = settings.clone();
+    sanitize(&mut cleaned);
+    let bytes = serde_json::to_vec_pretty(&cleaned)?;
     write_atomic(path, &bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sanitize_strips_protected_processes_from_settings() {
+        let mut s = Settings {
+            suspend_exes: vec![
+                "UniKeyNT.exe".into(),
+                "GameInputRawInputProxy.exe".into(),
+                "FnHotkeyUtility.exe".into(),
+                "WUDFHost.exe".into(),
+                "nvcontainer.exe".into(),
+                "IntelGraphicsSoftware.Service.exe".into(),
+                "wlanext.exe".into(),
+                "NahimicService.exe".into(),
+                "Memory Compression".into(),
+                "LsaIso.exe".into(),
+                "ipfsvc.exe".into(),
+                "LenovoVantageService.exe".into(),
+                "OneDrive.exe".into(),
+            ],
+            ..Default::default()
+        };
+        sanitize(&mut s);
+        assert_eq!(s.suspend_exes, vec!["OneDrive.exe".to_string()]);
+    }
 }

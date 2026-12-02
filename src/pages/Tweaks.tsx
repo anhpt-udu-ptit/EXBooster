@@ -223,7 +223,12 @@ export default function Tweaks({
   const handleAutoSelectSafeTab = () => {
     const next = new Set(selectedIds);
     for (const tw of pillarTweaks) {
-      if (tw.tier === "safe" && tw.unsupported === null && tw.applied !== true) {
+      if (
+        tw.smart &&
+        tw.tier === "safe" &&
+        tw.unsupported === null &&
+        tw.applied !== true
+      ) {
         next.add(tw.id);
       }
     }
@@ -233,7 +238,12 @@ export default function Tweaks({
   const handleAutoSelectSafeAll = () => {
     const next = new Set<string>();
     for (const tw of tweaks) {
-      if (tw.tier === "safe" && tw.unsupported === null && tw.applied !== true) {
+      if (
+        tw.smart &&
+        tw.tier === "safe" &&
+        tw.unsupported === null &&
+        tw.applied !== true
+      ) {
         next.add(tw.id);
       }
     }

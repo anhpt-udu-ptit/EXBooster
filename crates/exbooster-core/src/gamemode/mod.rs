@@ -104,7 +104,7 @@ fn is_game_exe(name: &str, settings: &Settings) -> bool {
             .any(|g| g.eq_ignore_ascii_case(name))
 }
 
-fn is_protected_process(name: &str) -> bool {
+pub fn is_protected_process(name: &str) -> bool {
     PROTECTED_SUSPEND_EXES
         .iter()
         .any(|p| p.eq_ignore_ascii_case(name))
@@ -592,5 +592,43 @@ mod tests {
         assert_eq!(*os.timer_resolution.lock().unwrap(), None);
         assert!(os.suspended_pids.lock().unwrap().contains(&202));
         assert!(!tmp.0.exists());
+    }
+
+    #[test]
+    fn never_suspends_input_hooks_or_system_drivers_when_valorant_launches() {
+        let tmp = TempFile::new("val-input");
+        let os = MockOsContext::new(RawHardware::default());
+        *os.processes.lock().unwrap() = vec![
+            ProcInfo { pid: 100, name: "VALORANT-Win64-Shipping.exe".into() },
+            ProcInfo { pid: 201, name: "UniKeyNT.exe".into() },
+            ProcInfo { pid: 202, name: "GameInputRawInputProxy.exe".into() },
+            ProcInfo { pid: 203, name: "FnHotkeyUtility.exe".into() },
+            ProcInfo { pid: 204, name: "nvcontainer.exe".into() },
+            ProcInfo { pid: 205, name: "WUDFHost.exe".into() },
+            ProcInfo { pid: 206, name: "Memory Compression".into() },
+            ProcInfo { pid: 207, name: "LsaIso.exe".into() },
+            ProcInfo { pid: 300, name: "OneDrive.exe".into() },
+        ];
+        let settings = Settings {
+            suspend_exes: vec![
+                "UniKeyNT.exe".into(),
+                "GameInputRawInputProxy.exe".into(),
+                "FnHotkeyUtility.exe".into(),
+                "nvcontainer.exe".into(),
+                "WUDFHost.exe".into(),
+                "Memory Compression".into(),
+                "LsaIso.exe".into(),
+                "OneDrive.exe".into(),
+            ],
+            ..Default::default()
+        };
+        let mut engine = GameModeEngine::new(tmp.0.clone());
+        assert!(matches!(
+            engine.tick(&os, &settings, 500),
+            Some(GameEvent::Started { .. })
+        ));
+        let suspended = os.suspended_pids.lock().unwrap();
+        assert_eq!(suspended.len(), 1);
+        assert!(suspended.contains(&300));
     }
 }

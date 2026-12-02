@@ -12,6 +12,7 @@ use crate::{CoreError, Result};
 const PROTECTED_MARKERS: &[&str] = &[
     "securityhealth",
     "windows defender",
+    "defenderaiplatform",
     "msmpeng",
     "nissrv",
     "mpdefendercore",
@@ -19,6 +20,7 @@ const PROTECTED_MARKERS: &[&str] = &[
     "vgtray",
     "vgc",
     "vgk",
+    "riotclient",
     "faceit",
     "easyanticheat",
     "battleye",
@@ -27,14 +29,49 @@ const PROTECTED_MARKERS: &[&str] = &[
     "ricochet",
     "rtkaud",
     "realtek",
+    "nahimic",
+    "intelaudioservice",
     "bluetooth",
     "bthserv",
     "wlansvc",
+    "wlanext",
     "audiosrv",
     "audiodg",
     "spooler",
     "spoolsv",
     "exbooster",
+    // GPU / Graphics / Display & Thermal / OEM Hardware Platform Drivers
+    "nvcontainer",
+    "nvdisplay",
+    "amdrsserv",
+    "intelgraphicssoftware",
+    "intelcphdcpsvc",
+    "igfx",
+    "ipfsvc",
+    "ipf_uf",
+    "ipf_helper",
+    "xtuservice",
+    "jhi_service",
+    "presentmonservice",
+    "lenovovantage",
+    "lenovoutilityservice",
+    "gamingservices",
+    // Input / RawInput / IME / Global Hook Apps (prevent system-wide input freeze)
+    "unikey",
+    "evkey",
+    "openkey",
+    "gameinput",
+    "fnhotkey",
+    "textinputhost",
+    "tabtip",
+    "autohotkey",
+    "powertoys",
+    "razer",
+    "synapse",
+    "icue",
+    "corsair",
+    "steelseries",
+    "wooting",
 ];
 
 pub const PROTECTED_PROCESS_EXES: &[&str] = &[
@@ -43,6 +80,9 @@ pub const PROTECTED_PROCESS_EXES: &[&str] = &[
     "system idle process",
     "registry",
     "memcompression",
+    "memory compression",
+    "secure system",
+    "lsaiso.exe",
     "smss.exe",
     "csrss.exe",
     "wininit.exe",
@@ -56,20 +96,37 @@ pub const PROTECTED_PROCESS_EXES: &[&str] = &[
     "fontdrvhost.exe",
     "ctfmon.exe",
     "conhost.exe",
+    "dllhost.exe",
     "runtimebroker.exe",
+    "applicationframehost.exe",
     "shellexperiencehost.exe",
     "startmenuexperiencehost.exe",
+    "shellhost.exe",
+    "searchhost.exe",
+    "searchindexer.exe",
+    "backgroundtaskhost.exe",
+    "useroobebroker.exe",
+    "locator.exe",
     "taskhostw.exe",
+    "wudfhost.exe",
+    "wlanext.exe",
+    "wmiprvse.exe",
+    "wmiapsrv.exe",
+    "unsecapp.exe",
+    "wmiregistrationservice.exe",
+    "chxsmartscreen.exe",
     "audiodg.exe",
     "spoolsv.exe",
     "msmpeng.exe",
     "nissrv.exe",
     "mpdefendercoreService.exe",
+    "defenderaiplatformhost.exe",
     "securityhealthservice.exe",
     "securityhealthsystray.exe",
     "sgrmbroker.exe",
     "vgc.exe",
     "vgtray.exe",
+    "riotclientservices.exe",
     "easyanticheat.exe",
     "easyanticheat_eos.exe",
     "beservice.exe",
@@ -78,7 +135,38 @@ pub const PROTECTED_PROCESS_EXES: &[&str] = &[
     "faceitclient.exe",
     "steamservice.exe",
     "nvdisplay.container.exe",
+    "nvcontainer.exe",
     "amdrsserv.exe",
+    "intelgraphicssoftware.service.exe",
+    "intelgraphicssoftware.service.graphics.exe",
+    "intelcphdcpsvc.exe",
+    "intelaudioservice.exe",
+    "nahimicservice.exe",
+    "nahimicapo4volume.exe",
+    "ipfsvc.exe",
+    "ipf_uf.exe",
+    "ipf_helper.exe",
+    "xtuservice.exe",
+    "jhi_service.exe",
+    "presentmonservice.exe",
+    "lenovovantageservice.exe",
+    "lenovoutilityservice.exe",
+    "gamingservices.exe",
+    "gamingservicesnet.exe",
+    "xboxservice.exe",
+    "unikeynt.exe",
+    "unikey.exe",
+    "evkey64.exe",
+    "evkey32.exe",
+    "openkey64.exe",
+    "openkey32.exe",
+    "gameinputrawinputproxy.exe",
+    "gameinputredistservice.exe",
+    "gameinputsvc.exe",
+    "fnhotkeyutility.exe",
+    "fnhotkeycapslknumlk.exe",
+    "textinputhost.exe",
+    "tabtip.exe",
     "exbooster.exe",
 ];
 
@@ -853,7 +941,15 @@ pub fn deep_scan_with_folders(
     let mut processes: Vec<BackgroundProcessItem> = Vec::new();
     for proc in os.list_detailed_processes()? {
         let protected_reason =
-            protected_process_reason(proc.pid, &proc.name, proc.exe_path.as_deref());
+            protected_process_reason(proc.pid, &proc.name, proc.exe_path.as_deref()).or_else(
+                || {
+                    if proc.session_id == 0 && proc.exe_path.is_none() {
+                        Some("coreSystem")
+                    } else {
+                        None
+                    }
+                },
+            );
         let protected = protected_reason.is_some();
 
         let visibility = if proc.session_id == 0 {
@@ -1232,8 +1328,25 @@ fn is_auto_select_excluded(name: &str, path_or_cmd: &str) -> bool {
         "powershell",
         "cmd.exe",
         "searchhost",
+        "lghub",
     ];
     EXCLUDED.iter().any(|k| low.contains(k))
+}
+
+fn is_safe_optional_helper(name: &str) -> bool {
+    const SAFE_OPTIONAL_HELPERS: &[&str] = &[
+        "rgbsynchelper.exe",
+        "vendorautoupdater.exe",
+        "widgetboard.exe",
+        "widgetservice.exe",
+        "crossdeviceresume.exe",
+        "phoneexperiencehost.exe",
+        "yourphone.exe",
+        "cortana.exe",
+    ];
+    SAFE_OPTIONAL_HELPERS
+        .iter()
+        .any(|h| name.eq_ignore_ascii_case(h))
 }
 
 pub fn auto_select_safe_targets(report: &DeepScanReport) -> AutoSelectTargets {
@@ -1250,6 +1363,12 @@ pub fn auto_select_safe_targets(report: &DeepScanReport) -> AutoSelectTargets {
         {
             continue;
         }
+        let path_low = path_str.to_lowercase();
+        let in_win_sys = path_low.starts_with(r"c:\windows\system32\")
+            || path_low.starts_with(r"c:\windows\syswow64\");
+        if path_str.is_empty() || in_win_sys {
+            continue;
+        }
         let cat = classify_background_category(&p.name, path_str);
         if cat == "bandwidth" {
             out.bandwidth_pids.push(p.pid);
@@ -1257,12 +1376,10 @@ pub fn auto_select_safe_targets(report: &DeepScanReport) -> AutoSelectTargets {
             out.updater_pids.push(p.pid);
         }
 
-        let in_windows = path_str.to_lowercase().starts_with(r"c:\windows\");
-        let is_safe_target = cat == "bandwidth"
-            || cat == "updater"
-            || p.risk == RiskLevel::High
-            || (p.visibility != WindowVisibility::Visible && p.risk == RiskLevel::Medium)
-            || (p.visibility != WindowVisibility::Visible && p.memory_mb >= 80 && !in_windows);
+        // Strict Safe-to-Pause Allowlist: never auto-pause arbitrary unknown,
+        // developer, IME/input, or driver processes.
+        let is_safe_target =
+            cat == "bandwidth" || cat == "updater" || is_safe_optional_helper(&p.name);
 
         if is_safe_target {
             out.safe_pids.push(p.pid);
@@ -1717,5 +1834,50 @@ mod tests {
         assert!(targets.safe_exes.contains(&"OneDrive.exe".to_string()));
         assert!(!targets.safe_exes.iter().any(|e| e.eq_ignore_ascii_case("Discord.exe")));
         assert!(!targets.safe_exes.iter().any(|e| e.eq_ignore_ascii_case("vgc.exe")));
+    }
+
+    #[test]
+    fn protects_input_hooks_drivers_and_unknown_apps_from_auto_select() {
+        let mk_proc = |pid: u32, name: &str, path: Option<&str>, session_id: u32| DetailedProcInfo {
+            pid,
+            parent_pid: 1,
+            name: name.into(),
+            exe_path: path.map(str::to_string),
+            session_id,
+            has_visible_window: false,
+            memory_mb: 120,
+            cpu_time_ms: 400,
+            cpu_pct: 1.0,
+            gpu_pct: 0.0,
+            net_kbps: 0.0,
+            signature: SignatureStatus::Unknown,
+            publisher: None,
+        };
+
+        let os = MockOsContext::new(RawHardware::default())
+            .with_detailed_proc(mk_proc(101, "UniKeyNT.exe", Some(r"C:\Tools\UniKeyNT.exe"), 1))
+            .with_detailed_proc(mk_proc(102, "GameInputRawInputProxy.exe", Some(r"C:\Windows\System32\GameInputRawInputProxy.exe"), 1))
+            .with_detailed_proc(mk_proc(103, "FnHotkeyUtility.exe", Some(r"C:\Program Files\Lenovo\FnHotkeyUtility.exe"), 1))
+            .with_detailed_proc(mk_proc(104, "WUDFHost.exe", None, 0))
+            .with_detailed_proc(mk_proc(105, "nvcontainer.exe", Some(r"C:\Program Files\NVIDIA Corporation\nvcontainer.exe"), 0))
+            .with_detailed_proc(mk_proc(106, "IntelGraphicsSoftware.Service.exe", Some(r"C:\Program Files\Intel\IGS.exe"), 0))
+            .with_detailed_proc(mk_proc(107, "wlanext.exe", None, 0))
+            .with_detailed_proc(mk_proc(108, "NahimicService.exe", Some(r"C:\Program Files\Nahimic\NahimicService.exe"), 0))
+            .with_detailed_proc(mk_proc(109, "Memory Compression", None, 0))
+            .with_detailed_proc(mk_proc(110, "LsaIso.exe", None, 0))
+            .with_detailed_proc(mk_proc(111, "ipfsvc.exe", Some(r"C:\Windows\System32\ipfsvc.exe"), 0))
+            .with_detailed_proc(mk_proc(112, "LenovoVantageService.exe", Some(r"C:\Program Files\Lenovo\Vantage.exe"), 0))
+            .with_detailed_proc(mk_proc(200, "python.exe", Some(r"C:\Users\Me\python.exe"), 1))
+            .with_detailed_proc(mk_proc(201, "OneDrive.exe", Some(r"C:\Users\Me\AppData\Local\Microsoft\OneDrive\OneDrive.exe"), 1));
+
+        let report = deep_scan_with_folders(&os, None, None).unwrap();
+        for pid in 101..=112 {
+            let p = report.processes.iter().find(|x| x.pid == pid).unwrap();
+            assert!(p.protected, "{} should be protected", p.name);
+        }
+
+        let targets = auto_select_safe_targets(&report);
+        assert_eq!(targets.safe_exes, vec!["OneDrive.exe".to_string()]);
+        assert_eq!(targets.safe_pids, vec![201]);
     }
 }
